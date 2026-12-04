@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090d13">
-<meta name="description" content="Build your Suno track in focused slices. Keep the sound consistent, shape each section, and copy a connected three-part prompt pack.">
+<meta name="description" content="Shape a song across three connected generations, from its opening motif to its final release.">
 <link rel="canonical" href="https://suno-slice.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Suno Slice">
-<meta property="og:title" content="Suno Slice — Section Studio">
-<meta property="og:description" content="Build the song in slices. Shape the opening, development and payoff with consistent sound anchors and focused Suno prompts.">
+<meta property="og:title" content="Suno Slice — Song in Three Movements">
+<meta property="og:description" content="A cinematic three-part workspace for shaping one song across connected generations.">
 <meta property="og:url" content="https://suno-slice.pages.dev/">
 <meta property="og:image" content="https://suno-slice.pages.dev/og-image.jpg">
 <meta property="og:image:secure_url" content="https://suno-slice.pages.dev/og-image.jpg">
@@ -18,11 +18,11 @@
 <meta property="og:image:alt" content="Preview of the Suno Slice dark section studio interface, with song identity settings and three connected prompt slices for opening, development and payoff.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Suno Slice — Section Studio">
-<meta name="twitter:description" content="Build the song in slices. Keep the sound consistent across three focused generations.">
+<meta name="twitter:description" content="Shape one song across three connected generations.">
 <meta name="twitter:image" content="https://suno-slice.pages.dev/og-image.jpg">
 <meta name="twitter:image:alt" content="Suno Slice section studio interface showing the three-part prompt builder.">
 <title>Suno Slice — Section Studio</title>
-<style>/* Point of view: the live prompt is the hero. Editorial 7/5 opening split; 4/8 working grid. */
+<style>/* Point of view: a cinematic three-movement opening leads into a practical prompt studio. */
 :root{
   color-scheme:dark;
   --font-body: ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -46,13 +46,32 @@ button{cursor:pointer}
 .brand strong{display:block;font-size:var(--text-sm);letter-spacing:.11em;font-weight:750}
 .brand small{display:block;color:var(--fg-subtle);font-size:var(--text-xs)}
 .pill{border:1px solid var(--border);padding:var(--space-2) var(--space-3);color:var(--fg-muted);font-size:var(--text-xs)}
-.hero-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--space-6);align-items:stretch;margin-bottom:var(--space-8)}
-.hero{grid-column:span 7;align-self:center;padding:var(--space-6) 0}
-.eyebrow{color:var(--accent);font-size:var(--text-xs);letter-spacing:.12em;font-weight:700}
-.hero h1{font:400 clamp(42px,5vw,72px)/.98 var(--font-display);letter-spacing:-.045em;max-width:760px;margin:var(--space-3) 0 var(--space-4)}
-.hero h1 span{color:var(--accent);font-style:italic}
-.hero p{color:var(--fg-muted);font-size:var(--text-lg);max-width:620px;margin:0}
-.output{grid-column:span 5;min-width:0;border:1px solid var(--border);background:var(--surface);padding:var(--space-4);display:flex;flex-direction:column}
+.cinematic-intro{position:relative;isolation:isolate;overflow:hidden;min-height:330px;margin:0 0 var(--space-8);padding:clamp(28px,5vw,64px);display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:var(--space-8);border:1px solid var(--border-strong);background:#080c0a}
+.cinematic-intro:before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(8.333% - 1px),rgba(183,239,114,.055) calc(8.333% - 1px),rgba(183,239,114,.055) 8.333%);mask-image:linear-gradient(90deg,transparent,#000 30%,#000)}
+.intro-copy{position:relative;z-index:2;max-width:620px;animation:intro-rise 900ms var(--ease-ui) both}
+.intro-kicker{display:flex;align-items:center;gap:12px;color:var(--accent);font-size:var(--text-xs);font-weight:750;letter-spacing:.2em;text-transform:uppercase}
+.intro-kicker:before{content:"";width:28px;height:1px;background:var(--accent)}
+.intro-copy h1{font:400 clamp(48px,7vw,92px)/.88 var(--font-display);letter-spacing:-.065em;margin:24px 0 20px;max-width:650px}
+.intro-copy h1 em{color:var(--accent);font-weight:400}
+.intro-copy p{margin:0;color:var(--fg-muted);font-size:var(--text-sm);letter-spacing:.025em;max-width:390px}
+.intro-art{position:relative;min-height:220px;display:grid;place-items:center;animation:intro-arrive 1200ms 180ms var(--ease-ui) both}
+.sound-orbit{position:absolute;width:min(34vw,300px);aspect-ratio:1;border:1px solid rgba(183,239,114,.18);border-radius:50%;animation:orbit-turn 32s linear infinite}
+.sound-orbit:before,.sound-orbit:after{content:"";position:absolute;border:1px solid rgba(183,239,114,.13);border-radius:50%;inset:12%}
+.sound-orbit:after{inset:25%;border-color:rgba(183,239,114,.2)}
+.orbit-dot{position:absolute;left:50%;top:-4px;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 16px rgba(183,239,114,.65)}
+.waveform{position:relative;z-index:1;width:100%;max-width:470px;height:130px;overflow:visible}
+.waveform path{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900;animation:draw-wave 2.4s 350ms var(--ease-ui) forwards}
+.waveform .wave-echo{stroke:rgba(183,239,114,.32);stroke-width:1;animation-delay:650ms}
+.intro-caption{position:absolute;right:0;bottom:0;color:var(--fg-subtle);font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+.intro-sequence{display:flex;gap:0;margin-top:30px;border-top:1px solid var(--border);padding-top:14px}
+.intro-sequence span{flex:1;color:var(--fg-subtle);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.intro-sequence b{color:var(--fg-muted);font-weight:600;margin-right:6px}
+.intro-sequence span:nth-child(2){text-align:center}.intro-sequence span:nth-child(3){text-align:right}
+.output{grid-column:1/-1;min-width:0;border:1px solid var(--border);background:var(--surface);padding:var(--space-4);display:flex;flex-direction:column}
+@keyframes intro-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes intro-arrive{from{opacity:0;transform:translateX(24px) scale(.96)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes draw-wave{to{stroke-dashoffset:0}}
+@keyframes orbit-turn{to{transform:rotate(360deg)}}
 .outtop{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-3)}
 .output-sub{margin:var(--space-1) 0 0}.outtop h2,.panel h2{font-size:var(--text-sm);letter-spacing:.02em;margin:0;font-weight:750}
 .sub{color:var(--fg-subtle);font-size:var(--text-xs);margin:var(--space-1) 0 var(--space-4)}
@@ -97,18 +116,31 @@ button{cursor:pointer}
 .toast{position:fixed;bottom:var(--space-6);left:50%;transform:translate(-50%,var(--space-3));opacity:0;pointer-events:none;background:var(--accent);color:var(--accent-fg);padding:var(--space-3) var(--space-4);border:1px solid var(--accent);border-radius:var(--radius);font-weight:750;font-size:var(--text-xs);transition:opacity var(--dur-base) var(--ease-ui),transform var(--dur-base) var(--ease-ui)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media(max-width:980px){.hero{grid-column:span 6}.output{grid-column:span 6}.layout>.panel:first-child{grid-column:span 5}.layout>.panel:nth-child(2){grid-column:span 7}}
-@media(max-width:700px){.shell{padding:var(--space-4) var(--space-4) var(--space-8)}.top{margin-bottom:var(--space-6)}.hero-grid{gap:var(--space-4)}.hero{grid-column:1/-1;padding:var(--space-3) 0}.output{grid-column:1/-1}.layout{gap:var(--space-4)}.layout>.panel:first-child,.layout>.panel:nth-child(2){grid-column:1/-1}.panel{padding:var(--space-4)}.hero h1{font-size:48px}.bottom{flex-direction:column}}
-@media(max-width:460px){.pill{display:none}.two,.stepbody{grid-template-columns:1fr}.stepbody .field:nth-child(2){grid-row:auto}.hero h1{font-size:42px}.actions .btn{flex:1}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+@media(max-width:980px){.cinematic-intro{gap:var(--space-4);padding:var(--space-8)}.intro-copy h1{font-size:clamp(48px,7vw,76px)}.layout>.panel:first-child{grid-column:span 5}.layout>.panel:nth-child(2){grid-column:span 7}}
+@media(max-width:700px){.shell{padding:var(--space-4) var(--space-4) var(--space-8)}.top{margin-bottom:var(--space-6)}.cinematic-intro{grid-template-columns:1fr;min-height:0;padding:var(--space-6);gap:var(--space-3)}.intro-copy h1{font-size:clamp(52px,12vw,76px);margin:18px 0 14px}.intro-art{min-height:170px}.sound-orbit{width:190px}.waveform{height:100px}.intro-sequence{margin-top:12px}.layout{gap:var(--space-4)}.layout>.panel:first-child,.layout>.panel:nth-child(2){grid-column:1/-1}.panel{padding:var(--space-4)}.bottom{flex-direction:column}}
+@media(max-width:460px){.pill{display:none}.two,.stepbody{grid-template-columns:1fr}.stepbody .field:nth-child(2){grid-row:auto}.intro-copy h1{font-size:50px}.intro-sequence span{font-size:9px}.actions .btn{flex:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}.waveform path{stroke-dashoffset:0}}
 </style>
 </head>
 <body><main class="shell">
 <header class="top"><div class="brand"><div class="mark">S</div><div><strong>SUNO SLICE</strong><small>Section-by-section song builder</small></div></div><div class="pill">Prompt studio · v1.0</div></header>
-<section class="hero-grid">
-<section class="hero"><div class="eyebrow">Keep the good part going</div><h1>Build the song in <span>slices.</span></h1><p>Give each generation one clear job. Keep the sonic identity consistent, then deliberately evolve the arrangement instead of asking one prompt to carry an entire song.</p></section>
-
-<section class="output"><div class="outtop"><div><h2>03 / Your prompt</h2><p class="sub" class="sub output-sub">Focused brief for the selected slice</p></div></div>
+<section class="cinematic-intro" aria-labelledby="intro-title">
+<div class="intro-copy">
+<div class="intro-kicker">A study in three movements</div>
+<h1 id="intro-title">Let the song <em>unfold.</em></h1>
+<p>One sonic identity. Three distinct moments. Shape the opening, build the tension, and give the ending room to land.</p>
+<div class="intro-sequence" aria-label="Three song movements"><span><b>01</b> Establish</span><span><b>02</b> Evolve</span><span><b>03</b> Resolve</span></div>
+</div>
+<div class="intro-art" aria-hidden="true">
+<div class="sound-orbit"><i class="orbit-dot"></i></div>
+<svg class="waveform" viewBox="0 0 480 140" preserveAspectRatio="none">
+<path class="wave-echo" d="M0 70 C24 70 24 48 48 48 S72 92 96 92 120 34 144 34 168 106 192 106 216 55 240 55 264 82 288 82 312 22 336 22 360 112 384 112 408 52 432 52 456 70 480 70"/>
+<path d="M0 70 C24 70 24 48 48 48 S72 92 96 92 120 34 144 34 168 106 192 106 216 55 240 55 264 82 288 82 312 22 336 22 360 112 384 112 408 52 432 52 456 70 480 70"/>
+</svg>
+<div class="intro-caption">A sound in motion · 001—003</div>
+</div>
+</section>
+<section class="output"><div class="outtop"><div><h2>03 / Your prompt</h2><p class="sub output-sub">Focused brief for the selected slice</p></div></div>
 <div class="tabs" role="tablist"><button class="tab active" data-tab="0">01 · Opening</button><button class="tab" data-tab="1">02 · Develop</button><button class="tab" data-tab="2">03 · Payoff</button></div>
 <div id="prompt" class="prompt" aria-live="polite"></div><div class="count" id="count"></div>
 <div class="actions"><button class="btn primary" id="copy">Copy this prompt</button><button class="btn" id="all">Copy all 3 prompts</button><button class="btn ghost" id="download">Export .txt</button></div>
