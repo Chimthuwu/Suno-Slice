@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#120e0c">
+<meta name="theme-color" content="#08080d">
 <meta name="description" content="Shape a song across three connected generations, from its opening motif to its final release.">
 <link rel="canonical" href="https://suno-slice.pages.dev/">
 <meta property="og:type" content="website">
@@ -10,251 +10,282 @@
 <meta property="og:title" content="Suno Slice — Song Prompt Builder">
 <meta property="og:description" content="Build focused, connected prompts for each section of a song in Suno.">
 <meta property="og:url" content="https://suno-slice.pages.dev/">
-<meta property="og:image" content="https://suno-slice.pages.dev/og-image.jpg">
-<meta property="og:image:secure_url" content="https://suno-slice.pages.dev/og-image.jpg">
+<meta property="og:image" content="https://suno-slice.pages.dev/og-image.jpg?v=3">
+<meta property="og:image:secure_url" content="https://suno-slice.pages.dev/og-image.jpg?v=3">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Suno Slice: a song cut into three waveform slices, with a live prompt sheet.">
+<meta property="og:image:alt" content="Suno Slice app: a glowing disc cut into three song slices beside an editor and a live prompt.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Suno Slice — Song Prompt Builder">
 <meta name="twitter:description" content="Build focused, connected prompts for each section of a song in Suno.">
-<meta name="twitter:image" content="https://suno-slice.pages.dev/og-image.jpg">
-<meta name="twitter:image:alt" content="Suno Slice: a song cut into three waveform slices, with a live prompt sheet.">
+<meta name="twitter:image" content="https://suno-slice.pages.dev/og-image.jpg?v=3">
+<meta name="twitter:image:alt" content="Suno Slice app: a glowing disc cut into three song slices beside an editor and a live prompt.">
 <title>Suno Slice</title>
 <style>
 /*
-  Hero: the song itself, cut into three slices you can see and select.
-  Grid: full-width title and tape, then 7/5 — editor left, cue sheet right.
-  Material: warm black studio, one cream paper sheet, one vermilion accent, 4px radius.
-  Tactile detail: grain.
+  Hero: the song as a disc cut into three slices.
+  App shell: stage 5 / editor 4 / prompt 3. One accent at a time; it changes with the slice.
   Intro beats (first visit per session, skipped for reduced motion, never blocks input):
-    0–300ms    title wipes in
-    100–1000ms waveform draws left to right
-    800–1200ms the tape is cut: the three slices separate
+    0–900ms     the three wedges fly in and lock into a disc
+    150–800ms   top bar and panels settle, staggered
+    700–1100ms  slice timeline rises
 */
-@font-face{font-family:"Fraunces";font-style:normal;font-display:swap;font-weight:100 900;src:url("fonts/fraunces-latin-ext-opsz-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Fraunces";font-style:normal;font-display:swap;font-weight:100 900;src:url("fonts/fraunces-latin-opsz-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-display:swap;font-weight:200 800;src:url("fonts/bricolage-grotesque-latin-ext-wght-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-display:swap;font-weight:200 800;src:url("fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Geist";font-style:normal;font-display:swap;font-weight:100 900;src:url("fonts/geist-latin-ext-wght-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Geist";font-style:normal;font-display:swap;font-weight:100 900;src:url("fonts/geist-latin-wght-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Fraunces";font-style:italic;font-display:swap;font-weight:100 900;src:url("fonts/fraunces-latin-ext-opsz-italic.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Fraunces";font-style:italic;font-display:swap;font-weight:100 900;src:url("fonts/fraunces-latin-opsz-italic.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@property --accent{syntax:"<color>";inherits:true;initial-value:#3df5c4}
 :root{
   color-scheme:dark;
   --font-body:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  --font-display:"Fraunces",Georgia,"Times New Roman",serif;
-  --text-xs:12px;--text-sm:14px;--text-base:16px;--text-xl:24px;--text-2xl:32px;--text-3xl:48px;--text-4xl:112px;
-  --bg:#120e0c;--surface:#1f1916;--surface-2:#181311;--fg:#f6efe2;--fg-muted:#bfb3a6;--fg-subtle:#958a80;--border:#362d28;--border-strong:#6a5b51;
-  --accent:#ff5b2e;--accent-fg:#180803;
-  --paper:#f1e9d8;--ink:#1c1612;--ink-muted:#6d6157;--paper-border:#cfc3ac;
-  --dur-fast:120ms;--dur-base:180ms;--dur-slow:240ms;--ease-ui:cubic-bezier(.2,.8,.2,1);--ease-out:cubic-bezier(.16,1,.3,1);
-  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;
-  --radius:4px;--cut:32px;
+  --font-display:"Bricolage Grotesque","Geist",ui-sans-serif,system-ui,sans-serif;
+  --text-xs:12px;--text-sm:14px;--text-base:16px;--text-xl:24px;--text-2xl:32px;--text-3xl:56px;
+  --bg:#08080d;--surface:#111119;--surface-2:#191924;--fg:#f4f3fa;--fg-muted:#b3b1c4;--fg-subtle:#85839a;--border:#262634;--border-strong:#45445a;
+  --accent:#3df5c4;--accent-fg:#06110e;
+  --s0:#3df5c4;--s1:#ffbd3d;--s2:#ff5c93;
+  --dur-fast:120ms;--dur-base:180ms;--dur-slow:420ms;--ease-ui:cubic-bezier(.2,.8,.2,1);--ease-out:cubic-bezier(.16,1,.3,1);
+  --radius:14px;--pill:999px;
 }
+body[data-slice="1"]{--accent:#ffbd3d}
+body[data-slice="2"]{--accent:#ff5c93}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{background:var(--bg);scroll-behavior:smooth}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:var(--text-base)/1.55 var(--font-body)}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-h1,h2,p{margin:0}
-button,textarea,input{font:inherit}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--text-base)/1.5 var(--font-body);transition:--accent var(--dur-slow) var(--ease-ui)}
+h1,h2,h3,p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 ::selection{background:var(--accent);color:var(--accent-fg)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.shell{max-width:1440px;margin:0 auto;padding:0 var(--space-12) var(--space-8)}
-.masthead{height:64px;display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);border-bottom:1px solid var(--border)}
-.wordmark{display:flex;align-items:baseline;gap:var(--space-2);color:var(--fg);text-decoration:none;font:600 var(--text-xl)/1 var(--font-display);letter-spacing:-.03em}
-.wordmark b{font-style:italic;color:var(--accent)}
-.mast-meta{color:var(--fg-subtle);font-size:var(--text-xs)}
+* {scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
 
-.title{padding:var(--space-8) 0 var(--space-4)}
-.title label{display:block;color:var(--fg-subtle);font-size:var(--text-sm)}
-.title input{display:block;width:100%;height:auto;padding:0 0 var(--space-2);border:0;border-bottom:1px solid transparent;border-radius:0;background:transparent;color:var(--fg);font:italic 600 clamp(48px,8vw,var(--text-4xl))/1.15 var(--font-display);letter-spacing:-.04em;text-overflow:ellipsis}
-.title input::placeholder{color:var(--border-strong);opacity:1}
-.title input:hover{border-bottom-color:var(--border-strong)}
-.title input:focus{background:transparent;border-bottom-color:var(--accent);outline:0}
-
-.deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:var(--space-8)}
-.tab{position:relative;display:flex;flex-direction:column;min-width:0;height:208px;padding:0;border:0;background:var(--surface);color:var(--fg);text-align:left;clip-path:polygon(var(--cut) 0,100% 0,calc(100% - var(--cut)) 100%,0 100%);transition:background-color var(--dur-base) var(--ease-ui),transform var(--dur-fast) var(--ease-ui)}
-.tab+.tab{margin-left:calc(8px - var(--cut))}
-.tab:first-child{clip-path:polygon(0 0,100% 0,calc(100% - var(--cut)) 100%,0 100%)}
-.tab:last-child{clip-path:polygon(var(--cut) 0,100% 0,100% 100%,0 100%)}
-.tab:hover{background:var(--border)}
-.tab:active{transform:scale(.99)}
-.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-fg)}
-.tab-top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3);padding:var(--space-4) calc(var(--cut) + var(--space-3)) 0 calc(var(--cut) + var(--space-2))}
-.tab:first-child .tab-top{padding-left:var(--space-6)}
-.tab-name{font:600 var(--text-2xl)/1.2 var(--font-display);letter-spacing:-.03em;white-space:nowrap}
-.tab-name i{font-weight:300;margin-right:var(--space-1)}
-.tab small{font-size:var(--text-xs);font-variant-numeric:tabular-nums;white-space:nowrap}
-.tab canvas{display:block;flex:1;width:100%;min-height:0;color:var(--fg-subtle)}
-.tab[aria-selected="true"] canvas{color:var(--accent-fg)}
-.tab:focus-visible{outline:0}
-.tab:focus-visible .tab-name{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
-
-.workspace{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--space-12);align-items:start}
-.editor{min-width:0}
-.slice-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--space-2) var(--space-4);margin-bottom:var(--space-6)}
-.slice-head h2,.identity h2{font:600 var(--text-3xl)/1.1 var(--font-display);letter-spacing:-.04em}
-.slice-head p,.section-sub{color:var(--fg-muted);font-size:var(--text-sm)}
-.slice{animation:settle var(--dur-slow) var(--ease-out)}
-@keyframes settle{from{opacity:0;transform:translateY(8px)}}
-.slice-fields,.identity-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-4);align-items:start}
-.slice-fields>.field{grid-column:span 3}
-.field{min-width:0;display:flex;flex-direction:column;gap:var(--space-2)}
-.slice-fields>.span-6,.span-6{grid-column:1/-1}.span-3{grid-column:span 3}
-.field label{color:var(--fg-muted);font-size:var(--text-xs);font-weight:550}
-.field input,.field textarea{display:block;width:100%;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-2);color:var(--fg);padding:var(--space-3);font-size:var(--text-base);line-height:24px;transition:border-color var(--dur-fast) var(--ease-ui),background-color var(--dur-fast) var(--ease-ui)}
-.field input{height:50px}
-.field textarea{min-height:50px;resize:vertical;field-sizing:content}
-.field textarea.tall{min-height:98px}
-.field input:hover,.field textarea:hover{border-color:var(--border-strong)}
-.field input:focus,.field textarea:focus{border-color:var(--accent);background:var(--surface);outline:2px solid var(--accent);outline-offset:2px}
+.app{height:100vh;height:100dvh;min-height:640px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;padding:12px}
+.topbar{display:flex;align-items:center;gap:16px;min-width:0;padding:8px 8px 8px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--fg);font:700 var(--text-base)/1 var(--font-display);white-space:nowrap}
+.logo svg{width:28px;height:28px;transition:transform var(--dur-slow) var(--ease-out)}
+.logo:hover svg{transform:rotate(120deg)}
+.logo path{fill:var(--border-strong);transition:fill var(--dur-slow) var(--ease-ui)}
+body[data-slice="0"] .logo .w0,body[data-slice="1"] .logo .w1,body[data-slice="2"] .logo .w2{fill:var(--accent)}
+.song{flex:1;min-width:0;display:flex;align-items:center;border-left:1px solid var(--border);padding-left:16px}
+.song input{width:100%;min-width:0;border:1px solid transparent;border-radius:var(--radius);background:transparent;padding:8px 12px;font:600 var(--text-xl)/1.2 var(--font-display);letter-spacing:-.02em;text-overflow:ellipsis;transition:background-color var(--dur-fast) var(--ease-ui),border-color var(--dur-fast) var(--ease-ui)}
+.song input:hover{background:var(--surface-2)}
+.song input:focus{background:var(--surface-2);border-color:var(--accent);outline:0}
 ::placeholder{color:var(--fg-subtle)}
-.identity{margin-top:var(--space-12);padding-top:var(--space-8);border-top:1px solid var(--border-strong)}
-.section-sub{margin:var(--space-2) 0 var(--space-6)}
-.workflow-note{margin-top:var(--space-8);border-top:1px solid var(--border);padding-top:var(--space-4);color:var(--fg-subtle);font-size:var(--text-xs);max-width:64ch}
-
-.preview{position:sticky;top:var(--space-4);height:calc(100vh - 32px);height:calc(100dvh - 32px);min-height:520px;min-width:0;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border-radius:var(--radius);scroll-margin-top:var(--space-4)}
-.preview-head{padding:var(--space-6) var(--space-6) var(--space-4)}
-.preview-head h2{font:italic 600 var(--text-3xl)/1.05 var(--font-display);letter-spacing:-.04em}
-.preview-head p{margin-top:var(--space-1);color:var(--ink-muted);font-size:var(--text-sm);font-variant-numeric:tabular-nums}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-2);padding:0 var(--space-6) var(--space-4)}
-.btn{display:flex;align-items:center;justify-content:center;min-height:40px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:var(--radius);padding:var(--space-2) var(--space-3);font-size:var(--text-sm);font-weight:600;text-decoration:none;transition:background-color var(--dur-fast) var(--ease-ui),color var(--dur-fast) var(--ease-ui),transform var(--dur-fast) var(--ease-ui)}
-.btn:hover{background:var(--ink);color:var(--paper)}
+.top-actions{display:flex;gap:8px}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-2);font-size:var(--text-sm);font-weight:600;text-decoration:none;color:var(--fg);white-space:nowrap;transition:border-color var(--dur-fast) var(--ease-ui),background-color var(--dur-fast) var(--ease-ui),transform var(--dur-fast) var(--ease-ui),box-shadow var(--dur-base) var(--ease-ui)}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
 .btn:active{transform:scale(.98)}
-.btn.primary{grid-column:1/-1;min-height:56px;font-size:var(--text-base);background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
-.btn.primary:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.prompt{flex:1;min-height:0;overflow:auto;padding:var(--space-6);border-top:1px dashed var(--paper-border);white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--text-sm);line-height:1.7;scrollbar-color:var(--paper-border) transparent}
+.btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);overflow:hidden}
+.btn.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,hsl(0 0% 100%/.65) 50%,transparent 65%);transform:translateX(-110%)}
+.btn.primary:hover{box-shadow:0 8px 32px -8px var(--accent)}
+.btn.primary:hover::after{transform:translateX(110%);transition:transform 500ms var(--ease-ui)}
+.btn.done{animation:pop 420ms var(--ease-out)}
+@keyframes pop{40%{transform:scale(1.05)}}
+
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,3.4fr);gap:12px;min-height:0}
+.panel{min-height:0;min-width:0;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+
+.stage{position:relative;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--accent) 11%,var(--surface)),var(--bg) 72%)}
+.disc-area{position:relative;flex:1;min-height:0;margin-top:96px;display:grid;place-items:center;container-type:size;perspective:1000px}
+.disc{position:relative;width:min(100cqw,100cqh);aspect-ratio:1;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform var(--dur-slow) var(--ease-out);touch-action:pan-y;cursor:grab;user-select:none}
+.disc:active{cursor:grabbing}
+.disc canvas{display:block;width:100%;height:100%}
+.hub{position:absolute;inset:0;margin:auto;width:20%;aspect-ratio:1;display:grid;place-content:center;text-align:center;border-radius:50%;background:var(--bg);border:1px solid var(--border-strong);transform:translateZ(48px);pointer-events:none}
+.hub b{display:block;font:800 clamp(24px,4cqw,var(--text-3xl))/1 var(--font-display);letter-spacing:-.04em;color:var(--accent);animation:rise var(--dur-slow) var(--ease-out)}
+.hub span{font-size:var(--text-xs);color:var(--fg-muted)}
+.stage-label{position:absolute;left:24px;top:20px;right:24px;pointer-events:none;z-index:1}
+.stage-label h2{font:800 clamp(32px,3.6vw,var(--text-3xl))/1 var(--font-display);letter-spacing:-.045em}
+.stage-label p{margin-top:8px;color:var(--fg-muted);font-size:var(--text-sm)}
+.stage-label>*{animation:rise var(--dur-slow) var(--ease-out) backwards}
+.stage-label p{animation-delay:60ms}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+
+.timeline{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px;padding:4px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius)}
+.thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:10px;background:var(--surface-2);border:1px solid var(--accent);transition:transform var(--dur-slow) var(--ease-out)}
+body[data-slice="1"] .thumb{transform:translateX(100%)}
+body[data-slice="2"] .thumb{transform:translateX(200%)}
+.tab{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;padding:10px 12px;border:0;background:transparent;border-radius:10px;text-align:left;color:var(--fg-subtle);transition:color var(--dur-base) var(--ease-ui)}
+.tab:hover,.tab[aria-selected="true"]{color:var(--fg)}
+.tab-name{display:flex;align-items:center;gap:8px;font-size:var(--text-sm);font-weight:650;white-space:nowrap}
+.tab-name::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--s0)}
+#tab-1 .tab-name::before{background:var(--s1)}
+#tab-2 .tab-name::before{background:var(--s2)}
+.tab small{font-size:var(--text-xs);color:var(--fg-subtle);font-variant-numeric:tabular-nums;white-space:nowrap}
+.eq{display:flex;align-items:flex-end;gap:2px;height:20px}
+.eq i{flex:1;height:100%;border-radius:2px;background:currentColor;opacity:.45;transform-origin:bottom;transform:scaleY(var(--h,.2));transition:transform var(--dur-slow) var(--ease-out)}
+.tab[aria-selected="true"] .eq i{background:var(--accent);opacity:1;animation:bounce 900ms var(--ease-ui) infinite alternate;animation-delay:calc(var(--n)*-137ms)}
+@keyframes bounce{to{transform:scaleY(calc(var(--h,.2)*.5))}}
+
+.switch{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:12px 12px 0;padding:4px;border-radius:var(--pill);background:var(--bg);border:1px solid var(--border)}
+.switch::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:var(--pill);background:var(--surface-2);border:1px solid var(--border-strong);transition:transform var(--dur-slow) var(--ease-out)}
+.switch[data-view="sound"]::before{transform:translateX(100%)}
+.switch button{position:relative;border:0;background:transparent;border-radius:var(--pill);padding:8px;font-size:var(--text-sm);font-weight:600;color:var(--fg-subtle)}
+.switch button[aria-pressed="true"]{color:var(--fg)}
+.scroll{flex:1;min-height:0;overflow:auto;padding:16px}
+.view{display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);transition:border-color var(--dur-fast) var(--ease-ui),box-shadow var(--dur-base) var(--ease-ui),transform var(--dur-base) var(--ease-out)}
+.field:hover{border-color:var(--border-strong)}
+.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent),0 12px 32px -20px var(--accent);transform:translateY(-1px)}
+.field label{font-size:var(--text-xs);font-weight:600;color:var(--fg-subtle);transition:color var(--dur-fast) var(--ease-ui)}
+.field:focus-within label{color:var(--accent)}
+.field input,.field textarea{width:100%;border:0;background:transparent;padding:0;font-size:var(--text-sm);line-height:22px;outline:0}
+.field textarea{min-height:44px;resize:none;field-sizing:content}
+.field input{height:24px}
+.view>*{animation:slide var(--dur-slow) var(--ease-out) backwards}
+.view>:nth-child(2){animation-delay:40ms}.view>:nth-child(3){animation-delay:80ms}.view>:nth-child(4){animation-delay:120ms}.view>:nth-child(5){animation-delay:160ms}.view>:nth-child(n+6){animation-delay:200ms}
+@keyframes slide{from{opacity:0;transform:translateX(24px)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--border);background:var(--surface);border-radius:var(--pill);padding:4px 12px;font-size:var(--text-xs);color:var(--fg-muted);transition:transform var(--dur-fast) var(--ease-ui),border-color var(--dur-fast) var(--ease-ui),background-color var(--dur-base) var(--ease-ui)}
+.chip::before{content:"+ "}
+.chip:hover{border-color:var(--accent);color:var(--fg);transform:translateY(-2px)}
+.chip:active{transform:scale(.94)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
+.chip[aria-pressed="true"]::before{content:"✓ "}
+.note{font-size:var(--text-xs);color:var(--fg-subtle);padding:4px}
+
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 16px 12px;border-bottom:1px solid var(--border)}
+.panel-head h2{font:700 var(--text-base)/1.2 var(--font-display)}
+.pill{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:var(--pill);padding:4px 12px;font-size:var(--text-xs);color:var(--fg-muted);font-variant-numeric:tabular-nums}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.prompt{flex:1;min-height:0;overflow:auto;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--text-sm);line-height:1.65;color:var(--fg-muted)}
 .prompt:focus-visible{outline-offset:-4px}
-.prompt strong{font:italic 600 var(--text-base)/1.7 var(--font-display)}
-.preview-foot{display:flex;justify-content:space-between;gap:var(--space-3);border-top:1px solid var(--paper-border);padding:var(--space-3) var(--space-6);color:var(--ink-muted);font-size:var(--text-xs)}
-kbd{font:inherit}
-.bottom{display:flex;justify-content:space-between;gap:var(--space-4);border-top:1px solid var(--border);padding-top:var(--space-4);margin-top:var(--space-12);color:var(--fg-subtle);font-size:var(--text-xs)}
+.prompt strong{font-size:var(--text-xs);font-weight:700;color:var(--accent)}
+.prompt.swap>span{animation:rise var(--dur-slow) var(--ease-out) backwards;animation-delay:calc(var(--n)*40ms)}
+.prompt>span{display:inline-block;width:100%}
+.prompt-foot{padding:12px;border-top:1px solid var(--border);display:grid;gap:8px}
+.prompt-foot .btn.primary{min-height:52px;font-size:var(--text-base)}
+.prompt-foot p{font-size:var(--text-xs);color:var(--fg-subtle);text-align:center}
 .dock{display:none}
-.toast{position:fixed;z-index:40;right:var(--space-6);bottom:var(--space-6);max-width:calc(100vw - 48px);transform:translateY(8px);opacity:0;pointer-events:none;background:var(--accent);color:var(--accent-fg);padding:var(--space-3) var(--space-4);border-radius:var(--radius);font-weight:650;font-size:var(--text-sm);transition:opacity var(--dur-base) var(--ease-ui),transform var(--dur-base) var(--ease-out)}
-.toast.show{opacity:1;transform:none}
+.toast{position:fixed;z-index:40;left:50%;bottom:24px;transform:translate(-50%,24px) scale(.96);opacity:0;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);background:var(--fg);color:var(--bg);padding:12px 20px;border-radius:var(--pill);font-weight:650;font-size:var(--text-sm);transition:opacity var(--dur-base) var(--ease-ui),transform var(--dur-slow) var(--ease-out)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 
-.intro .title input{animation:wipe 300ms var(--ease-out) backwards}
-.intro .tab{animation:cut-mid 400ms var(--ease-out) 800ms backwards}
-.intro .tab:first-child{animation-name:cut-left}
-.intro .tab:last-child{animation-name:cut-right}
-@keyframes wipe{from{clip-path:inset(0 100% 0 0)}}
-@keyframes cut-left{from{transform:translateX(8px)}}
-@keyframes cut-mid{from{transform:none}}
-@keyframes cut-right{from{transform:translateX(-8px)}}
+.intro .topbar{animation:drop 600ms var(--ease-out) 150ms backwards}
+.intro .editor{animation:rise 600ms var(--ease-out) 250ms backwards}
+.intro .preview{animation:rise 600ms var(--ease-out) 350ms backwards}
+.intro .timeline{animation:rise 400ms var(--ease-out) 700ms backwards}
+@keyframes drop{from{opacity:0;transform:translateY(-16px)}}
 
-@media(max-width:1100px){
-  :root{--cut:20px}
-  .shell{padding-left:var(--space-6);padding-right:var(--space-6)}
-  .workspace{gap:var(--space-6)}
-  .tab{height:168px}
-  .tab-top{flex-direction:column;gap:0}
-  .tab-name{font-size:var(--text-xl)}
-  .slice-fields>.field,.span-3{grid-column:1/-1}
-  .preview-head,.prompt,.preview-foot{padding-left:var(--space-4);padding-right:var(--space-4)}
-  .actions{padding-left:var(--space-4);padding-right:var(--space-4)}
-  kbd{display:none}
+@media(max-width:1180px){
+  .app{height:auto;min-height:100dvh}
+  .main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .stage{grid-column:1/-1;height:min(640px,78vh);min-height:480px}
+  .editor,.preview{height:640px}
 }
 @media(max-width:760px){
-  :root{--cut:12px}
-  .shell{padding:0 var(--space-4) 96px}
-  .masthead{height:56px}
-  .title{padding-top:var(--space-4)}
-  .title input{font-size:var(--text-3xl)}
-  .deck{margin-bottom:var(--space-6)}
-  .tab{height:128px}
-  .tab+.tab{margin-left:calc(4px - var(--cut))}
-  .tab-top,.tab:first-child .tab-top{padding:var(--space-3) var(--space-3) 0 var(--space-4)}
-  .tab:first-child .tab-top{padding-left:var(--space-3)}
-  .tab-name{font-size:var(--text-sm);font-family:var(--font-body)}
-  .tab-name i{display:block;font:300 var(--text-xl)/1.2 var(--font-display)}
+  .app{gap:8px;padding:8px 8px 88px}
+  .topbar{flex-wrap:wrap;gap:8px;padding:12px}
+  .song{flex-basis:100%;order:3;border-left:0;padding:0}
+  .song input{background:var(--surface-2)}
+  .top-actions{margin-left:auto}
+  .top-actions .btn{min-height:36px;padding:0 12px}
+  .top-actions .btn span{display:none}
+  .main{grid-template-columns:minmax(0,1fr);gap:8px}
+  .stage{height:auto;min-height:0}
+  .disc-area{flex:none;height:min(86vw,420px)}
+  .stage-label{left:16px;top:16px}
+  .timeline{margin:8px}
+  .tab{padding:8px}
   .tab small{display:none}
-  .workspace{grid-template-columns:minmax(0,1fr)}
-  .slice-head h2,.identity h2{font-size:var(--text-2xl)}
-  .preview{position:static;height:auto;min-height:0}
-  .prompt{flex:none;max-height:60vh}
-  .bottom{flex-direction:column;gap:var(--space-1)}
-  .dock{position:fixed;z-index:30;left:0;right:0;bottom:0;display:grid;grid-template-columns:2fr 1fr;gap:var(--space-2);padding:var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--border)}
-  .dock .btn{border-color:var(--border-strong);color:var(--fg)}
-  .dock .btn.primary{grid-column:auto;min-height:48px;border-color:var(--accent);color:var(--accent-fg)}
-  .dock .btn.primary:hover{color:var(--paper)}
-  #copy{display:none}
-  .toast{left:var(--space-4);right:var(--space-4);bottom:88px}
+  .tab-name{font-size:var(--text-xs)}
+  .editor,.preview{height:auto}
+  .scroll{overflow:visible;padding:12px}
+  .prompt{max-height:60vh}
+  .field input,.field textarea{font-size:var(--text-base)}
+  .preview{scroll-margin-top:8px}
+  .prompt-foot{display:none}
+  .dock{position:fixed;z-index:30;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:2fr 1fr;gap:8px;padding:8px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius)}
+  .toast{bottom:96px}
 }
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.still *,.still *::before,.still *::after{transition:none!important;animation:none!important}
+.still .disc{transform:none}
+.btn[aria-pressed="true"] .dot{background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--fg-subtle)}
+.motion-ask{margin:0 12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:8px 8px 8px 16px;border:1px solid var(--accent);border-radius:var(--radius);background:var(--surface);font-size:var(--text-xs);color:var(--fg-muted)}
 </style>
 </head>
-<body>
-<div class="shell">
-<header class="masthead">
-  <a class="wordmark" href="./" aria-label="Suno Slice home"><b aria-hidden="true">S/</b><span>Suno Slice</span></a>
-  <p class="mast-meta">Nothing leaves this tab</p>
-</header>
-<noscript><p>Suno Slice needs JavaScript to build prompts.</p></noscript>
-<main>
-  <h1 class="sr-only">Suno Slice song prompt builder</h1>
-  <div class="title"><label for="title">Working title</label><input id="title" placeholder="Name your song" autocomplete="off"></div>
-  <div class="deck" role="tablist" aria-label="Song slices">
-    <button type="button" class="tab" role="tab" id="tab-0" aria-controls="panel-0" aria-selected="true"><span class="tab-top"><span class="tab-name"><i>01</i> Opening</span><small></small></span><canvas aria-hidden="true"></canvas></button>
-    <button type="button" class="tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="false" tabindex="-1"><span class="tab-top"><span class="tab-name"><i>02</i> Develop</span><small></small></span><canvas aria-hidden="true"></canvas></button>
-    <button type="button" class="tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1"><span class="tab-top"><span class="tab-name"><i>03</i> Payoff</span><small></small></span><canvas aria-hidden="true"></canvas></button>
-  </div>
-  <div class="workspace">
-    <div class="editor">
-      <section class="slice" id="panel-0" role="tabpanel" aria-labelledby="tab-0">
-        <header class="slice-head"><h2>Opening</h2><p>Establish the world</p></header>
-          <div class="slice-fields">
-            <div class="field span-6"><label for="s1purpose">Section job</label><textarea id="s1purpose" rows="1">Establish the groove, mood and main musical identity</textarea></div>
-            <div class="field span-6"><label for="s1arr">Arrangement &amp; energy</label><textarea class="tall" id="s1arr">Start with a distinctive instrumental hook. Bring in the groove gradually, then introduce the lead vocal. Keep the arrangement spacious and memorable.</textarea></div>
-            <div class="field"><label for="s1lyrics">Lyrics / vocal direction</label><textarea class="tall" id="s1lyrics" placeholder="Lyrics, chorus idea, or vocal instructions…"></textarea></div>
-            <div class="field"><label for="s1moment">Signature moment</label><textarea class="tall" id="s1moment" placeholder="e.g. A two-bar synth motif answers the vocal"></textarea></div>
-          </div>
-      </section>
-      <section class="slice" id="panel-1" role="tabpanel" aria-labelledby="tab-1" hidden>
-        <header class="slice-head"><h2>Development</h2><p>Raise the energy</p></header>
-          <div class="slice-fields">
-            <div class="field span-6"><label for="s2purpose">Section job</label><textarea id="s2purpose" rows="1">Add movement, contrast and emotional lift without changing genre</textarea></div>
-            <div class="field span-6"><label for="s2arr">Arrangement &amp; energy</label><textarea class="tall" id="s2arr">Develop the existing groove with a new counter-melody and richer percussion. Increase harmonic tension and vocal intensity. Add layers in stages; avoid an abrupt style reset.</textarea></div>
-            <div class="field"><label for="s2lyrics">Lyrics / vocal direction</label><textarea class="tall" id="s2lyrics" placeholder="Next lyric section or vocal instructions…"></textarea></div>
-            <div class="field"><label for="s2moment">Signature moment</label><textarea class="tall" id="s2moment" placeholder="e.g. Brief drum drop before the next refrain"></textarea></div>
-          </div>
-      </section>
-      <section class="slice" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden>
-        <header class="slice-head"><h2>Payoff</h2><p>Resolve the track</p></header>
-          <div class="slice-fields">
-            <div class="field span-6"><label for="s3purpose">Section job</label><textarea id="s3purpose" rows="1">Deliver the emotional peak, then resolve the song naturally</textarea></div>
-            <div class="field span-6"><label for="s3arr">Arrangement &amp; energy</label><textarea class="tall" id="s3arr">Bring back the main hook with the fullest version of the arrangement. Reach a clear emotional peak, then strip elements away for a deliberate outro. End cleanly; do not introduce a new genre or unrelated section.</textarea></div>
-            <div class="field"><label for="s3lyrics">Lyrics / vocal direction</label><textarea class="tall" id="s3lyrics" placeholder="Final lyrics, ad-libs, or outro direction…"></textarea></div>
-            <div class="field"><label for="s3moment">Signature moment</label><textarea class="tall" id="s3moment" placeholder="e.g. Final vocal line hangs over the motif"></textarea></div>
-          </div>
-      </section>
-      <section class="identity" aria-labelledby="identity-heading">
-        <h2 id="identity-heading">Shared sound</h2>
-        <p class="section-sub">Goes into all three prompts, so the slices sound like one track.</p>
-      <div class="identity-grid">
-        <div class="field span-6"><label for="style">Core sound / style</label><textarea id="style" rows="1" placeholder="Genre, era, instruments, production…">Melodic electronic pop, warm analogue synths, punchy live-feeling drums, atmospheric textures</textarea></div>
-        <div class="field span-3"><label for="voice">Vocal identity</label><input id="voice" placeholder="e.g. Intimate low male vocal"></div>
-        <div class="field span-3"><label for="bpm">Tempo / key</label><input id="bpm" placeholder="e.g. 118 BPM, F# minor"></div>
-        <div class="field span-3"><label for="anchors">Keep consistent</label><textarea class="tall" id="anchors" placeholder="Recurring instruments, vocal tone, mix…">Close, expressive vocal; wide but uncluttered synth layers; rounded bass; crisp drums</textarea></div>
-        <div class="field span-3"><label for="avoid">Avoid</label><textarea class="tall" id="avoid" placeholder="Sounds or habits to leave out…">Generic EDM drop, overcompressed mix, random genre switches, vocal chops</textarea></div>
-        <div class="field span-6"><label for="continuity">Continuity across slices</label><textarea id="continuity" rows="2" placeholder="What should carry over from one section to the next?">Keep the same vocalist, harmonic world and central melodic motif. Make each section feel like the next chapter of one track.</textarea></div>
-      </div>
-      <p class="workflow-note">Build the first slice, then use Suno’s extend or reference-audio workflow where it fits. Reusing text alone cannot guarantee an identical voice or a seamless join.</p>
-      </section>
+<body data-slice="0">
+<div class="app">
+  <header class="topbar">
+    <a class="logo" href="./" aria-label="Suno Slice home"><svg viewBox="-16 -16 32 32" aria-hidden="true"><path class="w0" d="M2 1H15A15 15 0 0 1-5.600 13.9Z"/><path class="w1" d="M-2.4 1L-8.4 12.5A15 15 0 0 1-8.4-12.5L-2.400-1Z"/><path class="w2" d="M-5.6-13.9A15 15 0 0 1 15-1H2Z"/></svg><span>Suno Slice</span></a>
+    <div class="song"><label class="sr-only" for="title">Working title</label><input id="title" placeholder="Untitled song — click to name it" autocomplete="off"></div>
+    <div class="top-actions">
+      <button type="button" class="btn" id="motion" aria-pressed="true" aria-label="Motion"><i class="dot" aria-hidden="true"></i><span>Motion</span></button>
+      <button type="button" class="btn" id="all" aria-label="Copy all 3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span>Copy all 3</span></button>
+      <button type="button" class="btn" id="download" aria-label="Export .txt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span>Export .txt</span></button>
     </div>
-    <aside class="preview" id="preview" aria-labelledby="preview-name">
-      <div class="preview-head"><h2 id="preview-name">Opening</h2><p><span id="preview-job"></span> · <span id="count"></span></p></div>
-      <div class="actions"><button type="button" class="btn primary" id="copy" data-copy>Copy slice 01</button><button type="button" class="btn" id="all">Copy all 3</button><button type="button" class="btn" id="download">Export .txt</button></div>
+  </header>
+  <noscript><p>Suno Slice needs JavaScript to build prompts.</p></noscript>
+  <main class="main">
+    <h1 class="sr-only">Suno Slice song prompt builder</h1>
+    <section class="panel stage" aria-label="Song slices">
+      <div class="stage-label" id="stage-label"><h2 id="stage-name">Opening</h2><p id="stage-job">Establish the world</p></div>
+      <div class="disc-area">
+        <div class="disc" id="disc" aria-hidden="true" title="Drag to spin · click a slice"><canvas id="gl"></canvas><div class="hub"><div><b id="hub-num">01</b><span>of 03</span></div></div></div>
+      </div>
+      <div class="motion-ask" id="motion-ask" hidden><p>Your system has animations turned off.</p><button type="button" class="btn primary" id="motion-on"><span>Turn motion on here</span></button></div>
+      <div class="timeline" role="tablist" aria-label="Song slices">
+        <div class="thumb" aria-hidden="true"></div>
+        <button type="button" class="tab" role="tab" id="tab-0" aria-controls="panel-0" aria-selected="true"><span class="tab-name">Opening</span><span class="eq" aria-hidden="true"></span><small></small></button>
+        <button type="button" class="tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="false" tabindex="-1"><span class="tab-name">Develop</span><span class="eq" aria-hidden="true"></span><small></small></button>
+        <button type="button" class="tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1"><span class="tab-name">Payoff</span><span class="eq" aria-hidden="true"></span><small></small></button>
+      </div>
+    </section>
+
+    <section class="panel editor" aria-label="Editor">
+      <div class="switch" id="switch" data-view="slice" role="group" aria-label="Editor view">
+        <button type="button" data-view="slice" aria-pressed="true">This slice</button>
+        <button type="button" data-view="sound" aria-pressed="false">Shared sound</button>
+      </div>
+      <div class="scroll" id="scroll">
+        <div class="view slice" id="panel-0" role="tabpanel" aria-labelledby="tab-0">
+          <div class="field"><label for="s1purpose">Section job</label><textarea id="s1purpose">Establish the groove, mood and main musical identity</textarea></div>
+          <div class="field"><label for="s1arr">Arrangement &amp; energy</label><textarea id="s1arr">Start with a distinctive instrumental hook. Bring in the groove gradually, then introduce the lead vocal. Keep the arrangement spacious and memorable.</textarea></div>
+          <div class="chips" data-for="s1arr" data-add="filtered intro|riser into the verse|vocal-only first line"></div>
+          <div class="field"><label for="s1lyrics">Lyrics / vocal direction</label><textarea id="s1lyrics" placeholder="Lyrics, chorus idea, or vocal instructions…"></textarea></div>
+          <div class="field"><label for="s1moment">Signature moment</label><textarea id="s1moment" placeholder="e.g. A two-bar synth motif answers the vocal"></textarea></div>
+        </div>
+        <div class="view slice" id="panel-1" role="tabpanel" aria-labelledby="tab-1" hidden>
+          <div class="field"><label for="s2purpose">Section job</label><textarea id="s2purpose">Add movement, contrast and emotional lift without changing genre</textarea></div>
+          <div class="field"><label for="s2arr">Arrangement &amp; energy</label><textarea id="s2arr">Develop the existing groove with a new counter-melody and richer percussion. Increase harmonic tension and vocal intensity. Add layers in stages; avoid an abrupt style reset.</textarea></div>
+          <div class="chips" data-for="s2arr" data-add="half-time switch|pre-chorus build|call-and-response vocals"></div>
+          <div class="field"><label for="s2lyrics">Lyrics / vocal direction</label><textarea id="s2lyrics" placeholder="Next lyric section or vocal instructions…"></textarea></div>
+          <div class="field"><label for="s2moment">Signature moment</label><textarea id="s2moment" placeholder="e.g. Brief drum drop before the next refrain"></textarea></div>
+        </div>
+        <div class="view slice" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+          <div class="field"><label for="s3purpose">Section job</label><textarea id="s3purpose">Deliver the emotional peak, then resolve the song naturally</textarea></div>
+          <div class="field"><label for="s3arr">Arrangement &amp; energy</label><textarea id="s3arr">Bring back the main hook with the fullest version of the arrangement. Reach a clear emotional peak, then strip elements away for a deliberate outro. End cleanly; do not introduce a new genre or unrelated section.</textarea></div>
+          <div class="chips" data-for="s3arr" data-add="key change|stacked final chorus|stripped-back outro"></div>
+          <div class="field"><label for="s3lyrics">Lyrics / vocal direction</label><textarea id="s3lyrics" placeholder="Final lyrics, ad-libs, or outro direction…"></textarea></div>
+          <div class="field"><label for="s3moment">Signature moment</label><textarea id="s3moment" placeholder="e.g. Final vocal line hangs over the motif"></textarea></div>
+        </div>
+        <div class="view" id="sound" hidden>
+          <div class="field"><label for="style">Core sound / style</label><textarea id="style" placeholder="Genre, era, instruments, production…">Melodic electronic pop, warm analogue synths, punchy live-feeling drums, atmospheric textures</textarea></div>
+          <div class="chips" data-for="style" data-add="synthwave|lo-fi|drum and bass|indie rock|orchestral"></div>
+          <div class="field"><label for="voice">Vocal identity</label><input id="voice" placeholder="e.g. Intimate low male vocal"></div>
+          <div class="chips" data-for="voice" data-add="breathy female lead|low male vocal|stacked harmonies"></div>
+          <div class="field"><label for="bpm">Tempo / key</label><input id="bpm" placeholder="e.g. 118 BPM, F# minor"></div>
+          <div class="field"><label for="anchors">Keep consistent</label><textarea id="anchors" placeholder="Recurring instruments, vocal tone, mix…">Close, expressive vocal; wide but uncluttered synth layers; rounded bass; crisp drums</textarea></div>
+          <div class="field"><label for="avoid">Avoid</label><textarea id="avoid" placeholder="Sounds or habits to leave out…">Generic EDM drop, overcompressed mix, random genre switches, vocal chops</textarea></div>
+          <div class="field"><label for="continuity">Continuity across slices</label><textarea id="continuity" placeholder="What should carry over from one section to the next?">Keep the same vocalist, harmonic world and central melodic motif. Make each section feel like the next chapter of one track.</textarea></div>
+        </div>
+        <p class="note">Use Suno’s extend or reference-audio workflow to join slices. Reusing text alone can’t guarantee an identical voice or a seamless join.</p>
+      </div>
+    </section>
+
+    <aside class="panel preview" id="preview" aria-label="Live prompt">
+      <div class="panel-head"><h2>Live prompt</h2><span class="pill" id="count"></span></div>
       <div class="prompt" id="prompt" role="region" aria-label="Prompt text" tabindex="0"></div>
-      <div class="preview-foot"><span>Plain text, ready to paste</span><kbd>Ctrl / ⌘ + Enter copies</kbd></div>
+      <div class="prompt-foot">
+        <button type="button" class="btn primary" id="copy" data-copy><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span>Copy slice 01</span></button>
+        <p>Your song is never uploaded or saved · Ctrl/⌘ + Enter</p>
+      </div>
     </aside>
-  </div>
-</main>
-<footer class="bottom"><span>Suno Slice · Section-based prompt builder</span><span>Runs in your browser. Inputs are not uploaded or saved, so export before you close the tab.</span></footer>
+  </main>
 </div>
-<nav class="dock" aria-label="Prompt actions"><button type="button" class="btn primary" id="dock-copy" data-copy>Copy slice 01</button><a class="btn" href="#preview">View prompt</a></nav>
+<nav class="dock" aria-label="Prompt actions"><button type="button" class="btn primary" id="dock-copy" data-copy><span>Copy slice 01</span></button><a class="btn" href="#preview">View prompt</a></nav>
 <div class="toast" id="toast" role="status"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -266,7 +297,18 @@ const sections=[
 const tabs=[...document.querySelectorAll(".tab")];
 const slices=[...document.querySelectorAll(".slice")];
 const fields=[...document.querySelectorAll("input,textarea")];
-let active=0,dirty=false,toastTimer;
+/* Motion follows the system setting until the visitor chooses otherwise. Only that choice is stored. */
+const system=matchMedia("(prefers-reduced-motion: reduce)");
+let choice=null;
+try{choice=localStorage.getItem("motion")}catch{}
+const calm={get matches(){return choice?choice==="off":system.matches}};
+function showMotion(){
+  document.documentElement.classList.toggle("still",calm.matches);
+  $("motion").setAttribute("aria-pressed",String(!calm.matches));
+  $("motion-ask").hidden=!(system.matches&&!choice);
+}
+showMotion();
+let active=0,view="slice",dirty=false,toastTimer;
 
 const val=id=>$(id).value.trim();
 const line=(label,id)=>val(id)&&label+val(id);
@@ -292,87 +334,208 @@ const gap=heading=>heading==="CORE SONIC IDENTITY"?"\n":"\n\n";
 const build=i=>blocks(i).map(([heading,body],n)=>(n?gap(heading):"")+[heading,body].filter(Boolean).join("\n")).join("");
 const pack=()=>sections.map((s,i)=>"========== SLICE "+(i+1)+" / "+s.name+" ==========\n\n"+build(i)).join("\n\n\n");
 
+/* Energy arc of each slice, shared by the disc and the timeline. Mirrored in the shader. */
+const arcs=[t=>.16+.6*t*t,t=>.42+.45*t,t=>t<.62?.7+.48*t:1-(t-.62)*2.2];
+const hash=text=>{let h=2166136261;for(let i=0;i<text.length;i++)h=Math.imul(h^text.charCodeAt(i),16777619);return h>>>0};
+const noise=(seed,k)=>{let x=Math.imul(seed^(k+1),2654435761);x^=x>>>15;x=Math.imul(x,2246822519);return((x^(x>>>13))>>>0)/4294967296};
+tabs.forEach(t=>{const eq=t.querySelector(".eq");for(let n=0;n<18;n++){const bar=document.createElement("i");bar.style.setProperty("--n",n);eq.append(bar)}});
+
 /*
-  The tape: one waveform per slice, drawn on 2D canvas.
-  Shape comes from the slice's energy arc; detail is seeded from its prompt text, so every edit reshapes it.
-  Frames are only requested while something is moving.
+  The disc: one WebGL surface. Three wedges; the active one turns to face the editor, lifts out and turns holographic.
+  Uniforms: uRes, uTime, uRot, uPull (per wedge), uSeed (per wedge), uPointer, uPulse, uReveal.
+  Pauses off-screen, caps pixel ratio at 2, renders single frames for reduced motion.
 */
-const tape=(()=>{
-  const calm=matchMedia("(prefers-reduced-motion: reduce)");
-  const arcs=[t=>.16+.5*t*t,t=>.42+.42*t,t=>t<.62?.72+.45*t:1-(t-.62)*2.3];
-  let introStart=0;
-  try{if(!calm.matches&&!sessionStorage.getItem("intro-played")){sessionStorage.setItem("intro-played","1");introStart=performance.now()+100;document.body.classList.add("intro")}}catch{}
-  const lanes=tabs.map(tab=>({canvas:tab.querySelector("canvas"),tab,seed:0,heights:[],pointer:null,pulseAt:-1e4}));
-  let frame=0;
-  const hash=text=>{let h=2166136261;for(let i=0;i<text.length;i++)h=Math.imul(h^text.charCodeAt(i),16777619);return h>>>0};
-  const noise=(seed,k)=>{let x=Math.imul(seed^(k+1),2654435761);x^=x>>>15;x=Math.imul(x,2246822519);return((x^(x>>>13))>>>0)/4294967296};
-  function draw(lane,i,now){
-    const c=lane.canvas,w=c.clientWidth,h=c.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
-    if(!w||!h)return false;
-    if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
-    const g=c.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);g.fillStyle=getComputedStyle(c).color;
-    const pad=w<160?12:32,n=Math.max(8,Math.floor((w-pad*2)/7)),step=(w-pad*2)/n;
-    const age=now-lane.pulseAt,intro=introStart?(now-introStart)/900:2;
-    let moving=intro<1.2;
-    for(let k=0;k<n;k++){
-      const t=k/(n-1);
-      const target=Math.max(.05,arcs[i](t)*(.35+.65*noise(lane.seed,k))*(k%2?.82:1));
-      let v=lane.heights[k]??target;
-      v=calm.matches?target:v+(target-v)*.18;
-      if(Math.abs(target-v)>.004)moving=true;
-      lane.heights[k]=v;
-      let boost=1;
-      if(!calm.matches){
-        if(lane.pointer!==null){const d=(pad+k*step-lane.pointer)/36;boost+=.7*Math.exp(-d*d)}
-        if(age<700){const d=(t-age/500)*7;boost+=.6*Math.exp(-d*d)*(1-age/700);moving=true}
-      }
-      const grow=Math.min(1,Math.max(0,(intro*3-i-t)*4));
-      const bar=Math.max(2,Math.min(h-16,v*boost*(h-24))*grow);
-      g.fillRect(pad+k*step,(h-bar)/2,Math.max(2,step-3),bar);
+const disc=(()=>{
+  const el=$("disc"),canvas=$("gl"),TAU=Math.PI*2,W=TAU/3;
+  const gl=canvas.getContext("webgl",{premultipliedAlpha:true,antialias:false});
+  const state={rot:-W/2,vel:0,target:-W/2,pull:[1,0,0],seed:[1,2,3],pointer:[-.4,.5],aim:[-.4,.5],pulse:-1e4,intro:0};
+  let introTimer;
+  function intro(){
+    state.intro=performance.now();
+    document.body.classList.add("intro");
+    clearTimeout(introTimer);introTimer=setTimeout(()=>document.body.classList.remove("intro"),1400);
+  }
+  try{if(!calm.matches&&!sessionStorage.getItem("intro-played")){sessionStorage.setItem("intro-played","1");intro()}}catch{}
+  let program,loc={},frame=0,visible=true,last=0,drag=null;
+  const vertex="attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+  const fragment=`precision highp float;
+uniform vec2 uRes,uPointer;uniform float uTime,uRot,uPulse,uReveal;uniform vec3 uPull,uSeed;
+const float TAU=6.2831853,W=2.0943951,R=.76,IN=.19;
+vec3 tint(int i){return i==0?vec3(.24,.96,.77):i==1?vec3(1.,.74,.24):vec3(1.,.36,.58);}
+float hash(float n){return fract(sin(n*91.3458)*47453.5453);}
+float arc(int i,float t){return i==0?.16+.6*t*t:i==1?.42+.45*t:(t<.62?.7+.48*t:1.-(t-.62)*2.2);}
+void main(){
+  vec2 p=(gl_FragCoord.xy*2.-uRes)/min(uRes.x,uRes.y);
+  float px=2./min(uRes.x,uRes.y);
+  vec3 col=vec3(0.);float alpha=0.;
+  for(int i=0;i<3;i++){
+    float fi=float(i);
+    float pull=i==0?uPull.x:i==1?uPull.y:uPull.z;
+    float seed=i==0?uSeed.x:i==1?uSeed.y:uSeed.z;
+    float mid=(fi+.5)*W+uRot;
+    vec2 dir=vec2(cos(mid),sin(mid));
+    vec2 q=p-dir*(.085*pull+(1.-uReveal)*(.9+.25*fi));
+    float r=length(q),ang=atan(q.y,q.x);
+    float d=mod(ang-mid+3.14159265,TAU)-3.14159265;
+    float edge=r*sin(W*.5-abs(d));
+    float inside=abs(d)<W*.5?smoothstep(0.,px*1.5,edge-.011):0.;
+    float body=inside*smoothstep(px,-px,r-R)*smoothstep(-px,px,r-IN);
+    vec3 c=tint(i);
+    float halo=smoothstep(0.,.14,edge)*step(abs(d),W*.5)*step(R,r)*exp(-(r-R)*20.)*pull*.5*smoothstep(1.,.86,length(p));
+    col+=c*halo*(1.-alpha);alpha+=halo*.6*(1.-alpha);
+    if(body<=0.)continue;
+    float t=clamp(d/W+.5,0.,1.);
+    float k=floor(t*34.);
+    float wob=.86+.14*sin(uTime*(2.2+pull*2.)+k*.9+fi*2.);
+    float h=arc(i,(k+.5)/34.)*(.35+.65*hash(k+seed))*wob;
+    float age=uTime-uPulse;
+    if(age>0.&&age<1.)h*=1.+.5*pull*exp(-pow((r-.2-age*.8)*9.,2.))*(1.-age);
+    float bar=smoothstep(.5,.34,abs(fract(t*34.)-.5));
+    float reach=abs(r-.49);
+    float wave=bar*smoothstep(px*1.5,-px*1.5,reach-h*.2);
+    float groove=.5+.5*sin(r*330.);
+    vec3 base=mix(vec3(.075,.075,.11),c*.2,pull*.7)+groove*.018;
+    float la=atan(uPointer.y,uPointer.x);
+    float sheen=pow(abs(cos(ang-la)),18.);
+    vec3 iri=.5+.5*cos(TAU*(vec3(0.,.33,.67)+r*1.7+d*.35+dot(uPointer,vec2(.45,.3))+uTime*.025));
+    base+=mix(vec3(.5),iri,pull)*sheen*(.1+.3*pull)*(.55+.45*groove);
+    vec3 wc=mix(c*.42,mix(c,vec3(1.),smoothstep(.1,0.,reach)*.55),pull);
+    vec3 s=mix(base,wc,wave);
+    float rim=smoothstep(px*3.,0.,abs(r-R+.012))+smoothstep(px*2.5,0.,abs(r-IN-.012))*.5;
+    s+=c*rim*(.35+.65*pull);
+    col=mix(col,s,body);alpha=mix(alpha,1.,body);
+  }
+  gl_FragColor=vec4(col,alpha);
+}`;
+  function setup(){
+    if(!gl)return false;
+    const make=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s};
+    program=gl.createProgram();
+    gl.attachShader(program,make(gl.VERTEX_SHADER,vertex));gl.attachShader(program,make(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))return false;
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const a=gl.getAttribLocation(program,"p");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+    for(const n of ["uRes","uTime","uRot","uPull","uSeed","uPointer","uPulse","uReveal"])loc[n]=gl.getUniformLocation(program,n);
+    return true;
+  }
+  let ready=setup();
+  /* Without WebGL: flat wedges on 2D canvas. */
+  const flat=ready?null:(gl?null:canvas.getContext("2d"));
+  function paint(now){
+    const size=Math.round(canvas.clientWidth*Math.min(devicePixelRatio||1,(navigator.hardwareConcurrency||8)<=4?1:2));
+    if(!size)return;
+    if(canvas.width!==size){canvas.width=canvas.height=size}
+    const reveal=state.intro?Math.min(1,(now-state.intro)/900):1;
+    const eased=1-Math.pow(1-reveal,4);
+    const rot=state.rot+(calm.matches?0:Math.sin(now/2600)*.035);
+    if(ready){
+      gl.viewport(0,0,size,size);
+      gl.uniform2f(loc.uRes,size,size);gl.uniform1f(loc.uTime,calm.matches?0:now/1000);
+      gl.uniform1f(loc.uRot,rot);gl.uniform3fv(loc.uPull,state.pull);gl.uniform3fv(loc.uSeed,state.seed);
+      gl.uniform2fv(loc.uPointer,state.pointer);gl.uniform1f(loc.uPulse,calm.matches?-1e4:state.pulse/1000);gl.uniform1f(loc.uReveal,eased);
+      gl.drawArrays(gl.TRIANGLES,0,3);
+    }else if(flat){
+      const c=size/2;flat.clearRect(0,0,size,size);
+      ["#3df5c4","#ffbd3d","#ff5c93"].forEach((color,i)=>{const from=-(i+1)*W-rot+.02,to=-i*W-rot-.02;flat.globalAlpha=i===active?1:.3;flat.fillStyle=color;flat.beginPath();flat.arc(c,c,c*.76,from,to);flat.arc(c,c,c*.2,to,from,true);flat.fill()});
     }
-    return moving;
   }
   function tick(now){
     frame=0;
-    let moving=false;
-    lanes.forEach((lane,i)=>{if(draw(lane,i,now))moving=true});
-    if(moving)wake();
+    const dt=Math.min(.05,(now-last)/1000||.016);last=now;
+    if(calm.matches){state.rot=state.target;state.pull=[0,1,2].map(i=>+(i===active))}
+    else{
+      if(!drag){state.vel+=((state.target-state.rot)*70-state.vel*12)*dt;state.rot+=state.vel*dt}
+      state.pull=state.pull.map((v,i)=>v+(+(i===active)-v)*Math.min(1,dt*9));
+      state.pointer=state.pointer.map((v,i)=>v+(state.aim[i]-v)*Math.min(1,dt*6));
+    }
+    paint(now);
+    if(!calm.matches&&visible&&ready)wake();
   }
   function wake(){if(!frame)frame=requestAnimationFrame(tick)}
-  lanes.forEach(lane=>{
-    lane.tab.addEventListener("pointermove",e=>{lane.pointer=e.clientX-lane.canvas.getBoundingClientRect().left;wake()});
-    lane.tab.addEventListener("pointerleave",()=>{lane.pointer=null;wake()});
-    lane.tab.addEventListener("transitionend",wake);
+  function aimAt(i){const want=-(i+.5)*W;state.target=want+Math.round((state.rot-want)/TAU)*TAU}
+  const polar=e=>{const r=el.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*2-1,y=1-(e.clientY-r.top)/r.height*2;return{x,y,r:Math.hypot(x,y),a:Math.atan2(y,x)}};
+  const wedge=a=>Math.floor(((((a-state.rot)%TAU)+TAU)%TAU)/W)%3;
+  el.addEventListener("pointerdown",e=>{const p=polar(e);if(p.r>.9)return;drag={a:p.a,start:p.a,moved:0};el.setPointerCapture(e.pointerId);state.vel=0});
+  el.addEventListener("pointermove",e=>{
+    const p=polar(e);state.aim=[p.x,p.y];
+    if(!calm.matches&&e.pointerType==="mouse"){el.style.setProperty("--rx",(p.y*7).toFixed(2)+"deg");el.style.setProperty("--ry",(p.x*7).toFixed(2)+"deg")}
+    if(drag){let d=p.a-drag.a;d=Math.atan2(Math.sin(d),Math.cos(d));drag.a=p.a;drag.moved+=Math.abs(d);state.rot+=d}
+    wake();
   });
-  addEventListener("resize",wake);
-  setTimeout(()=>{document.body.classList.remove("intro");introStart=0;wake()},1400);
+  el.addEventListener("pointerup",e=>{
+    if(!drag)return;
+    const p=polar(e),spun=drag.moved>.08;drag=null;
+    const i=wedge(spun?0:p.a);
+    if(i===active)aimAt(i);else select(i);
+    wake();
+  });
+  el.addEventListener("pointercancel",()=>{drag=null;aimAt(active);wake()});
+  el.addEventListener("pointerleave",()=>{el.style.setProperty("--rx","0deg");el.style.setProperty("--ry","0deg");state.aim=[-.4,.5];wake()});
+  canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();ready=false});
+  canvas.addEventListener("webglcontextrestored",()=>{ready=setup();wake()});
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)wake()}).observe(canvas);
+  new ResizeObserver(wake).observe(canvas);
   return{
-    update(){lanes.forEach((lane,i)=>lane.seed=hash(build(i)));wake()},
-    pulse(i){lanes[i].pulseAt=performance.now();wake()}
+    seed(i,value){state.seed[i]=value%997;wake()},
+    show(i){aimAt(i);wake()},
+    pulse(){state.pulse=performance.now();wake()},
+    motion(){if(calm.matches)document.body.classList.remove("intro");else{intro();state.rot=state.target-TAU;state.vel=0}wake()}
   };
 })();
 
-function render(){
-  const s=sections[active],nodes=[];
-  blocks(active).forEach(([heading,body],n)=>{
+function setMotion(on){
+  choice=on?"on":"off";
+  try{localStorage.setItem("motion",choice)}catch{}
+  showMotion();disc.motion();render(on);
+}
+$("motion").addEventListener("click",()=>setMotion(calm.matches));
+$("motion-on").addEventListener("click",()=>setMotion(true));
+system.addEventListener("change",()=>{showMotion();disc.motion()});
+
+function render(swap){
+  const s=sections[active],list=blocks(active),nodes=[];
+  list.forEach(([heading,body],n)=>{
     if(n)nodes.push(gap(heading));
-    if(heading){const el=document.createElement("strong");el.textContent=heading;nodes.push(el)}
-    if(body)nodes.push((heading?"\n":"")+body);
+    const block=document.createElement("span");block.style.setProperty("--n",n);
+    if(heading){const el=document.createElement("strong");el.textContent=heading;block.append(el)}
+    if(body)block.append((heading?"\n":"")+body);
+    nodes.push(block);
   });
-  $("prompt").replaceChildren(...nodes);
-  $("preview-name").textContent=s.label;
-  $("preview-job").textContent="Slice "+(active+1)+" of 3";
+  const prompt=$("prompt");
+  prompt.classList.toggle("swap",swap===true);
+  prompt.replaceChildren(...nodes);
   $("count").textContent=build(active).length.toLocaleString()+" characters";
-  document.querySelectorAll("[data-copy]").forEach(b=>b.textContent="Copy slice 0"+(active+1));
+  document.querySelectorAll("[data-copy] span").forEach(b=>b.textContent="Copy slice 0"+(active+1));
   tabs.forEach((t,i)=>{
+    const text=build(i),seed=hash(text);
     t.setAttribute("aria-selected",String(i===active));
     t.tabIndex=i===active?0:-1;
-    t.querySelector("small").textContent=build(i).length.toLocaleString()+" chars";
+    t.querySelector("small").textContent=text.length.toLocaleString()+" characters";
+    [...t.querySelector(".eq").children].forEach((bar,n)=>bar.style.setProperty("--h",Math.min(1,Math.max(.12,arcs[i](n/17)*(.45+.55*noise(seed,n)))).toFixed(2)));
+    disc.seed(i,seed);
   });
-  slices.forEach((el,i)=>el.hidden=i!==active);
-  tape.update();
+  slices.forEach((el,i)=>el.hidden=view!=="slice"||i!==active);
+  $("sound").hidden=view!=="sound";
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String($(c.parentElement.dataset.for).value.includes(c.textContent))));
 }
-function select(i){if(i===active)return;active=i;render();$("prompt").scrollTop=0;tape.pulse(i)}
+function replay(id){const el=$(id);el.replaceWith(el.cloneNode(true))}
+function setView(next){
+  view=next;$("switch").dataset.view=next;
+  $("switch").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===next)));
+  $("scroll").scrollTop=0;render();
+}
+function select(i){
+  const changed=i!==active;
+  active=i;document.body.dataset.slice=i;
+  if(changed){
+    $("stage-name").textContent=sections[i].label;$("stage-job").textContent=sections[i].hint;$("hub-num").textContent="0"+(i+1);
+    replay("stage-label");replay("hub-num");$("prompt").scrollTop=0;
+  }
+  if(view!=="slice")setView("slice");
+  if(changed){$("scroll").scrollTop=0;render(true);disc.show(i);disc.pulse()}
+}
 
 function toast(msg){
   clearTimeout(toastTimer);$("toast").textContent=msg;$("toast").classList.add("show");
@@ -386,23 +549,32 @@ function legacyCopy(text){
   t.remove();if(previous)previous.focus({preventScroll:true});
   return ok;
 }
-async function copy(text,done){
+async function copy(text,done,button){
   let ok=false;
   try{await navigator.clipboard.writeText(text);ok=true}catch{ok=legacyCopy(text)}
   toast(ok?done:"Copy failed. Use Export .txt, or select the prompt text.");
+  if(ok){disc.pulse();if(button){button.classList.remove("done");void button.offsetWidth;button.classList.add("done")}}
   return ok;
 }
-const copyCurrent=()=>copy(build(active),sections[active].label+" prompt copied");
+const copyCurrent=button=>copy(build(active),sections[active].label+" prompt copied",button);
 function filename(){
   const slug=val("title").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,"-").slice(0,80).replace(/^-+|-+$/g,"");
   return (slug||"suno-slices")+".txt";
 }
+function edited(){dirty=true;render()}
 
-fields.forEach(el=>el.addEventListener("input",()=>{
-  dirty=true;render();
-  const own=slices.findIndex(s=>s.contains(el));
-  if(own<0)[0,1,2].forEach(tape.pulse);else tape.pulse(own);
+fields.forEach(el=>el.addEventListener("input",edited));
+document.querySelectorAll(".chips").forEach(group=>group.dataset.add.split("|").forEach(word=>{
+  const chip=document.createElement("button");chip.type="button";chip.className="chip";chip.textContent=word;
+  chip.addEventListener("click",()=>{
+    const field=$(group.dataset.for),text=field.value;
+    if(text.includes(word))field.value=text.replace(word,"").replace(/([,;])\s*(?=[,;]|$)/g,"").replace(/^\s*[,;]\s*/,"").trim();
+    else field.value=text.trim()?text.trim().replace(/[.,;]$/,"")+", "+word:word;
+    edited();disc.pulse();
+  });
+  group.append(chip);
 }));
+$("switch").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
 tabs.forEach((t,i)=>{
   t.addEventListener("click",()=>select(i));
   t.addEventListener("keydown",e=>{
@@ -411,8 +583,8 @@ tabs.forEach((t,i)=>{
     e.preventDefault();select(next);tabs[next].focus();
   });
 });
-document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",copyCurrent));
-$("all").addEventListener("click",async()=>{if(await copy(pack(),"All 3 prompts copied"))dirty=false});
+document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>copyCurrent(b)));
+$("all").addEventListener("click",async()=>{if(await copy(pack(),"All 3 prompts copied",$("all")))dirty=false});
 $("download").addEventListener("click",()=>{
   const url=URL.createObjectURL(new Blob([pack()],{type:"text/plain;charset=utf-8"}));
   const a=document.createElement("a");a.href=url;a.download=filename();
@@ -420,10 +592,10 @@ $("download").addEventListener("click",()=>{
   setTimeout(()=>URL.revokeObjectURL(url),1000);
   dirty=false;toast("Prompt pack exported");
 });
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!e.repeat){e.preventDefault();copyCurrent()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!e.repeat){e.preventDefault();copyCurrent($("copy"))}});
 /* Nothing is stored, so warn before unexported edits are lost. */
 addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
-addEventListener("pageshow",render);
-render();
+addEventListener("pageshow",()=>render());
+render(true);
 </script>
 </body></html>
