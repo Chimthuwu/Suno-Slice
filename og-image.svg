@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">Suno Slice — Section Studio</title><desc id="desc">A preview of the Suno Slice dark music prompt-planning interface, with shared sound identity and three connected song sections.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0b1820"/><stop offset=".58" stop-color="#090d13"/><stop offset="1" stop-color="#19142a"/></linearGradient>
+ <linearGradient id="mint"><stop stop-color="#62e5d1"/><stop offset="1" stop-color="#9be9bd"/></linearGradient>
+ <linearGradient id="glow"><stop stop-color="#62e5d1" stop-opacity=".2"/><stop offset="1" stop-color="#b7a2ff" stop-opacity=".03"/></linearGradient>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="20"/></filter>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<ellipse cx="160" cy="50" rx="300" ry="180" fill="#1b6061" opacity=".23" filter="url(#shadow)"/><ellipse cx="1120" cy="90" rx="280" ry="190" fill="#60478a" opacity=".18" filter="url(#shadow)"/>
+<g font-family="Inter,Segoe UI,Arial,sans-serif">
+ <rect x="54" y="42" width="44" height="44" rx="13" fill="url(#mint)"/><text x="76" y="72" text-anchor="middle" font-size="24" font-weight="900" fill="#081418">S</text>
+ <text x="112" y="61" fill="#edf5fb" font-size="17" font-weight="800" letter-spacing="1.5">SUNO SLICE</text><text x="112" y="80" fill="#91a1b3" font-size="11">SECTION STUDIO</text>
+ <rect x="1000" y="49" width="145" height="28" rx="14" fill="#102329" stroke="#31565b"/><text x="1072" y="67" text-anchor="middle" fill="#62e5d1" font-size="10" font-weight="700" letter-spacing="1.2">PROMPT STUDIO</text>
+ <text x="56" y="157" fill="#62e5d1" font-size="12" font-weight="800" letter-spacing="3">KEEP THE GOOD PART GOING</text>
+ <text x="54" y="213" fill="#edf5fb" font-size="49" font-weight="850" letter-spacing="-2">Build the song in <tspan fill="#62e5d1">slices.</tspan></text>
+ <text x="57" y="246" fill="#91a1b3" font-size="16">One focused generation at a time. One consistent sonic identity.</text>
+ <!-- app window -->
+ <rect x="54" y="280" width="1092" height="292" rx="19" fill="#0c141d" stroke="#2b3a49" stroke-width="1.5"/>
+ <rect x="54" y="280" width="1092" height="43" rx="19" fill="#121d28"/><path d="M54 304v19h1092v-19" fill="#121d28"/>
+ <circle cx="78" cy="301" r="5" fill="#ed827e"/><circle cx="96" cy="301" r="5" fill="#e9c16e"/><circle cx="114" cy="301" r="5" fill="#83d8aa"/>
+ <text x="140" y="305" fill="#91a1b3" font-size="11">suno-slice.pages.dev</text>
+ <!-- left identity panel -->
+ <rect x="76" y="343" width="300" height="204" rx="12" fill="#111923" stroke="#283746"/>
+ <text x="96" y="370" fill="#edf5fb" font-size="13" font-weight="800">01 / SONG IDENTITY</text>
+ <text x="96" y="396" fill="#91a1b3" font-size="10" font-weight="700">CORE SOUND / STYLE</text>
+ <rect x="96" y="405" width="260" height="38" rx="7" fill="#09111a" stroke="#2a3948"/>
+ <text x="108" y="429" fill="#cbd8e4" font-size="11">Melodic electronic pop · analogue synths</text>
+ <text x="96" y="466" fill="#91a1b3" font-size="10" font-weight="700">VOCAL IDENTITY</text>
+ <rect x="96" y="475" width="122" height="31" rx="7" fill="#09111a" stroke="#2a3948"/><text x="107" y="495" fill="#cbd8e4" font-size="10">Intimate lead</text>
+ <text x="231" y="466" fill="#91a1b3" font-size="10" font-weight="700">TEMPO / KEY</text>
+ <rect x="231" y="475" width="125" height="31" rx="7" fill="#09111a" stroke="#2a3948"/><text x="242" y="495" fill="#cbd8e4" font-size="10">118 BPM · F# minor</text>
+ <text x="96" y="528" fill="#62e5d1" font-size="10">Shared anchors carry across all 3 slices</text>
+ <!-- three section cards -->
+ <text x="402" y="369" fill="#edf5fb" font-size="13" font-weight="800">02 / ARRANGEMENT ARC</text>
+ <g>
+  <rect x="402" y="385" width="220" height="162" rx="12" fill="#0b131d" stroke="#2a3948"/>
+  <rect x="418" y="402" width="26" height="26" rx="8" fill="#17343a"/><text x="431" y="420" text-anchor="middle" fill="#62e5d1" font-size="11" font-weight="800">01</text>
+  <text x="454" y="419" fill="#edf5fb" font-size="12" font-weight="800">OPENING</text><text x="418" y="450" fill="#91a1b3" font-size="10">Establish the world</text>
+  <rect x="418" y="465" width="186" height="7" rx="4" fill="#1d3039"/><rect x="418" y="465" width="78" height="7" rx="4" fill="#62e5d1"/>
+  <text x="418" y="501" fill="#cbd8e4" font-size="10">Hook · groove · vocal entry</text><text x="418" y="522" fill="#62e5d1" font-size="9" font-weight="700">SET THE FOUNDATION</text>
+ </g>
+ <g>
+  <rect x="638" y="385" width="220" height="162" rx="12" fill="#0b131d" stroke="#2a3948"/>
+  <rect x="654" y="402" width="26" height="26" rx="8" fill="#28233e"/><text x="667" y="420" text-anchor="middle" fill="#b7a2ff" font-size="11" font-weight="800">02</text>
+  <text x="690" y="419" fill="#edf5fb" font-size="12" font-weight="800">DEVELOP</text><text x="654" y="450" fill="#91a1b3" font-size="10">Evolve without resetting</text>
+  <rect x="654" y="465" width="186" height="7" rx="4" fill="#29243b"/><rect x="654" y="465" width="128" height="7" rx="4" fill="#b7a2ff"/>
+  <text x="654" y="501" fill="#cbd8e4" font-size="10">Counter-melody · lift · contrast</text><text x="654" y="522" fill="#b7a2ff" font-size="9" font-weight="700">BUILD THE MOMENTUM</text>
+ </g>
+ <g>
+  <rect x="874" y="385" width="250" height="162" rx="12" fill="#0b131d" stroke="#2a3948"/>
+  <rect x="890" y="402" width="26" height="26" rx="8" fill="#28351d"/><text x="903" y="420" text-anchor="middle" fill="#c3f27a" font-size="11" font-weight="800">03</text>
+  <text x="926" y="419" fill="#edf5fb" font-size="12" font-weight="800">PAYOFF</text><text x="890" y="450" fill="#91a1b3" font-size="10">Peak, then resolve</text>
+  <rect x="890" y="465" width="218" height="7" rx="4" fill="#2a3521"/><rect x="890" y="465" width="195" height="7" rx="4" fill="#c3f27a"/>
+  <text x="890" y="501" fill="#cbd8e4" font-size="10">Full hook · emotional peak · outro</text><text x="890" y="522" fill="#c3f27a" font-size="9" font-weight="700">LAND THE ENDING</text>
+ </g>
+</g></svg>
