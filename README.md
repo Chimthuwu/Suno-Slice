@@ -20,9 +20,9 @@ A long, broad prompt can leave too many decisions to one generation. This tool e
 
 ## Privacy
 
-All prompt building happens locally in the browser. There is no backend, analytics, account, or upload. Your song is not saved. The only thing stored is your motion on/off choice, if you make one.
+All prompt building happens locally in the browser. There is no backend, analytics, account, or upload. Nothing you type is saved.
 
-Motion follows your system setting. If your system has animations turned off, use the **Motion** button in the app to turn them on for this site.
+Motion is on at every load; the **Motion** button switches it off until you reload.
 
 ## Deploy
 
