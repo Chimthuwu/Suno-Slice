@@ -22,15 +22,17 @@
 <meta name="twitter:image" content="https://suno-slice.pages.dev/og-image.jpg">
 <meta name="twitter:image:alt" content="Suno Slice section studio interface showing the three-part prompt builder.">
 <title>Suno Slice</title>
-<style>/* Compact prompt workspace: controls and live output take priority. */
+<style>
+/* Point of view: a compact song-writing instrument. The live prompt is the fixed 5/12 column; composition controls occupy 7/12. */
 :root{
   color-scheme:dark;
-  --font-body: ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  --font-display: Georgia,"Times New Roman",serif;
-  --text-xs:12px;--text-sm:14px;--text-base:16px;--text-lg:18px;--text-xl:24px;--text-2xl:32px;--text-3xl:48px;--text-4xl:64px;
+  --font-body:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-display:Georgia,"Times New Roman",serif;
+  --text-xs:12px;--text-sm:14px;--text-base:16px;--text-lg:18px;--text-xl:24px;--text-2xl:32px;--text-3xl:48px;
   --bg:#0b0f0d;--surface:#141a17;--surface-2:#0e1411;--fg:#e8eee9;--fg-muted:#a0aaa3;--fg-subtle:#758078;--border:#2a342e;--border-strong:#536158;--accent:#b7ef72;--accent-fg:#10170b;
-  --dur-fast:120ms;--dur-base:180ms;--dur-slow:240ms;--ease-ui:cubic-bezier(.2,.8,.2,1);
-  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;--space-24:96px;
+  --dur-fast:120ms;--dur-base:180ms;--dur-slow:240ms;
+  --ease-ui:cubic-bezier(.2,.8,.2,1);--ease-out:cubic-bezier(.16,1,.3,1);
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;
   --radius:4px;
 }
 *{box-sizing:border-box}
@@ -39,141 +41,143 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:var(--t
 body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E")}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-.shell{max-width:1480px;margin:0 auto;padding:var(--space-6) var(--space-8) var(--space-12)}
-.output{grid-column:1/-1;min-width:0;border:1px solid var(--border);background:var(--surface);padding:var(--space-4);display:flex;flex-direction:column}
-/* Tactile interaction: shallow 3D response, no decorative lighting layers. */
-.panel,.output,.step{transform-style:preserve-3d;will-change:transform;transition:transform 260ms cubic-bezier(.2,.8,.2,1),border-color 220ms ease,box-shadow 220ms ease}
-.panel:hover,.output:hover,.step:hover{border-color:var(--border-strong);box-shadow:0 14px 30px rgba(0,0,0,.22),2px 0 rgba(0,245,255,.12),-2px 0 rgba(255,0,180,.09)}
-.tab{transition:color 160ms ease,border-color 160ms ease,background 160ms ease,transform 180ms ease}
-.tab:hover{transform:translateY(-1px)}
-.btn{transition:background var(--dur-fast) var(--ease-ui),border-color var(--dur-fast) var(--ease-ui),transform var(--dur-fast) var(--ease-ui),box-shadow var(--dur-fast) var(--ease-ui)}
-.btn:hover{transform:translateY(-1px);box-shadow:0 5px 12px rgba(0,0,0,.18)}
+.shell{max-width:1600px;margin:0 auto;padding:0 32px 32px}
+.masthead{height:56px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);margin-bottom:24px}
+.wordmark{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-weight:750;font-size:15px;letter-spacing:-.025em}
+.wordmark-mark{font:italic 24px/1 var(--font-display);color:var(--accent)}
+.mast-meta{display:flex;align-items:center;gap:16px;color:var(--fg-subtle);font-size:11px;letter-spacing:.08em}
+.mast-meta span{color:var(--fg-muted);border-left:1px solid var(--border);padding-left:16px}
+.workspace{display:grid;grid-template-columns:minmax(0,7fr) minmax(340px,5fr);gap:32px;align-items:start}
+.editor{min-width:0}
+.editor-section{padding:0 0 24px;border-bottom:1px solid var(--border);margin-bottom:24px}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:18px}
+.section-head h1,.section-head h2,.preview-head h2{font:400 26px/1.1 var(--font-display);letter-spacing:-.035em;margin:0;color:var(--fg)}
+.section-index{font-size:11px;color:var(--fg-subtle);letter-spacing:.06em}
+.identity-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 16px}
+.field{min-width:0;margin:0}
+.field.title-field{grid-column:span 2}
+.field.style-field{grid-column:span 4}
+.field.half-field{grid-column:span 3}
+.field.full-field{grid-column:1/-1}
+.field label{display:block;color:var(--fg-muted);font-size:12px;font-weight:600;margin-bottom:6px}
+.field input,.field textarea,.field select{display:block;width:100%;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-2);color:var(--fg);padding:10px 11px;outline:none;transition:border-color var(--dur-fast) var(--ease-ui),background var(--dur-fast) var(--ease-ui)}
+.field input{height:40px}
+.field textarea{min-height:66px;resize:vertical;line-height:1.5}
+.field textarea.compact{min-height:58px}
 .field input:hover,.field textarea:hover,.field select:hover{border-color:var(--border-strong)}
-.stephead{transition:background 180ms ease}
-.step:hover .stephead{background:rgba(183,239,114,.025)}
-@media(hover:none){.panel,.output,.step{will-change:auto}.panel:hover,.output:hover,.step:hover{box-shadow:none}}
-@media(prefers-reduced-motion:reduce){.panel,.output,.step,.tab,.btn{transition:none!important;transform:none!important;box-shadow:none!important}}
-.outtop{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-3)}
-.output-sub{margin:var(--space-1) 0 0}.outtop h2,.panel h2{font-size:var(--text-sm);letter-spacing:.02em;margin:0;font-weight:750}
-.sub{color:var(--fg-subtle);font-size:var(--text-xs);margin:var(--space-1) 0 var(--space-4)}
-.tabs{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-bottom:var(--space-3)}
-.tab{border:1px solid var(--border);background:transparent;color:var(--fg-muted);padding:var(--space-2) var(--space-3);font-size:var(--text-xs);border-radius:var(--radius);transition:color var(--dur-fast) var(--ease-ui),border-color var(--dur-fast) var(--ease-ui),background var(--dur-fast) var(--ease-ui)}
-.tab:hover{border-color:var(--border-strong);color:var(--fg)}
-.tab.active{border-color:var(--accent);color:var(--accent);background:var(--surface-2)}
-.prompt{white-space:pre-wrap;overflow-wrap:anywhere;min-height:250px;max-height:360px;overflow:auto;background:var(--surface-2);border:1px solid var(--border);padding:var(--space-4);color:var(--fg);font:var(--text-xs)/1.65 var(--font-body)}
-.count{font-size:var(--text-xs);color:var(--fg-subtle);margin-top:var(--space-2);text-align:right}
-.actions{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-3)}
-.btn{border:1px solid var(--border-strong);background:var(--surface-2);color:var(--fg);border-radius:var(--radius);padding:var(--space-2) var(--space-3);font-weight:650;font-size:var(--text-xs);transition:background var(--dur-fast) var(--ease-ui),border-color var(--dur-fast) var(--ease-ui),transform var(--dur-fast) var(--ease-ui)}
-.btn:hover{background:var(--surface);border-color:var(--accent)}
-.btn:active{transform:scale(.98)}
-.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
-.btn.primary:hover{background:var(--fg);border-color:var(--fg)}
-.btn.ghost{background:transparent}
-.layout{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--space-6);align-items:start}
-.layout>.panel:first-child{grid-column:span 4}
-.layout>.panel:nth-child(2){grid-column:span 8}
-.panel{min-width:0;background:var(--surface);border:1px solid var(--border);padding:var(--space-6)}
-.panel h2{font-size:var(--text-base)}
-.field{margin:0 0 var(--space-4)}
-.field label{display:flex;justify-content:space-between;gap:var(--space-3);color:var(--fg-muted);font-size:var(--text-xs);font-weight:650;margin-bottom:var(--space-2)}
-.field input,.field textarea,.field select{width:100%;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-2);color:var(--fg);padding:var(--space-3);outline:none;transition:border-color var(--dur-fast) var(--ease-ui),background var(--dur-fast) var(--ease-ui)}
-.field textarea{min-height:84px;resize:vertical}
 .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:2px}
 .field input::placeholder,.field textarea::placeholder{color:var(--fg-subtle)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
-.steps{display:grid;gap:var(--space-3)}
-.step{border:1px solid var(--border);background:var(--surface-2)}
-.stephead{display:flex;align-items:center;justify-content:space-between;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--border)}
-.stepname{display:flex;align-items:center;gap:var(--space-3)}
-.num{color:var(--accent);font:italic 22px/1 var(--font-display);min-width:28px}
-.stepname strong{font-size:var(--text-sm);font-weight:700}
-.stepname small{display:block;color:var(--fg-subtle);font-size:var(--text-xs)}
-.stepbody{padding:var(--space-4);display:grid;grid-template-columns:1fr 1fr;column-gap:var(--space-4)}
-.stepbody .field:nth-child(2){grid-row:span 2}
-.stepbody .field:last-child{margin-bottom:0}
-.note{margin-top:var(--space-4);border-top:1px solid var(--border);padding:var(--space-3) 0 0;color:var(--fg-subtle);font-size:var(--text-xs)}
-.note strong{color:var(--fg-muted)}
-.bottom{display:flex;justify-content:space-between;gap:var(--space-4);color:var(--fg-subtle);font-size:var(--text-xs);margin-top:var(--space-8);padding-top:var(--space-4);border-top:1px solid var(--border)}
-.toast{position:fixed;bottom:var(--space-6);left:50%;transform:translate(-50%,var(--space-3));opacity:0;pointer-events:none;background:var(--accent);color:var(--accent-fg);padding:var(--space-3) var(--space-4);border:1px solid var(--accent);border-radius:var(--radius);font-weight:750;font-size:var(--text-xs);transition:opacity var(--dur-base) var(--ease-ui),transform var(--dur-base) var(--ease-ui)}
-.toast.show{opacity:1;transform:translate(-50%,0)}
+.workflow-note{margin:14px 0 0;color:var(--fg-subtle);font-size:12px;line-height:1.5}
+.workflow-note strong{color:var(--fg-muted);font-weight:600}
+.arrangement-head{margin-bottom:8px}
+.slice{display:grid;grid-template-columns:116px minmax(0,1fr);gap:20px;padding:20px 0;border-top:1px solid var(--border)}
+.slice-meta{padding-top:2px}
+.slice-index{display:block;font:400 42px/.95 var(--font-display);letter-spacing:-.05em;color:var(--fg-muted);margin-bottom:9px}
+.slice-meta h3{font-size:14px;line-height:1.3;font-weight:700;margin:0 0 4px}
+.slice-meta p{font-size:11px;line-height:1.45;color:var(--fg-subtle);margin:0}
+.slice-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.slice-fields .purpose-field,.slice-fields .arrangement-field{grid-column:1/-1}
+.preview{position:sticky;top:20px;min-width:0;padding-left:24px;border-left:1px solid var(--border)}
+.preview-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}
+.preview-head h2{font-size:28px}
+.preview-kicker{font-size:11px;color:var(--fg-subtle);letter-spacing:.06em;margin:0 0 6px}
+.live-state{display:flex;align-items:center;gap:7px;color:var(--fg-muted);font-size:11px}
+.live-state:before{content:"";width:6px;height:6px;background:var(--accent);border-radius:50%}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--border);margin-bottom:0}
+.tab{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--fg-subtle);padding:10px 0 9px;font-size:12px;transition:color var(--dur-fast) var(--ease-ui),border-color var(--dur-fast) var(--ease-ui)}
+.tab:hover{color:var(--fg)}
+.tab.active{color:var(--fg);border-bottom-color:var(--accent)}
+.prompt-wrap{position:relative;background:var(--surface-2);border:1px solid var(--border);border-top:0}
+.prompt{white-space:pre-wrap;overflow-wrap:anywhere;min-height:360px;max-height:calc(100vh - 300px);overflow:auto;padding:18px;color:var(--fg);font:13px/1.7 var(--font-body)}
+.count{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--border);padding:9px 12px;color:var(--fg-subtle);font-size:11px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.btn{min-height:40px;border:1px solid var(--border-strong);background:transparent;color:var(--fg);border-radius:var(--radius);padding:9px 12px;font-size:12px;font-weight:650;transition:background var(--dur-fast) var(--ease-ui),border-color var(--dur-fast) var(--ease-ui),transform var(--dur-fast) var(--ease-ui)}
+.btn:hover{background:var(--surface);border-color:var(--fg-muted)}
+.btn:active{transform:scale(.98)}
+.btn.primary{grid-column:1/-1;background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.primary:hover{background:var(--fg);border-color:var(--fg)}
+.preview-note{margin:14px 0 0;color:var(--fg-subtle);font-size:11px;line-height:1.55}
+.bottom{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--border);padding-top:12px;margin-top:32px;color:var(--fg-subtle);font-size:11px}
+.toast{position:fixed;right:24px;bottom:24px;transform:translateY(8px);opacity:0;pointer-events:none;background:var(--accent);color:var(--accent-fg);padding:11px 15px;border:1px solid var(--accent);border-radius:var(--radius);font-weight:700;font-size:12px;transition:opacity var(--dur-base) var(--ease-ui),transform var(--dur-base) var(--ease-out)}
+.toast.show{opacity:1;transform:translateY(0)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media(max-width:980px){.layout>.panel:first-child{grid-column:span 5}.layout>.panel:nth-child(2){grid-column:span 7}}
-@media(max-width:700px){.shell{padding:var(--space-4) var(--space-4) var(--space-8)}.layout{gap:var(--space-4)}.layout>.panel:first-child,.layout>.panel:nth-child(2){grid-column:1/-1}.panel{padding:var(--space-4)}.bottom{flex-direction:column}}
-@media(max-width:460px){.two,.stepbody{grid-template-columns:1fr}.stepbody .field:nth-child(2){grid-row:auto}.actions .btn{flex:1}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}.waveform path{stroke-dashoffset:0}}
+@media(max-width:1050px){.shell{padding-left:24px;padding-right:24px}.workspace{grid-template-columns:minmax(0,1.15fr) minmax(310px,.85fr);gap:24px}.preview{padding-left:18px}.slice{grid-template-columns:90px minmax(0,1fr);gap:14px}.identity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.field.title-field,.field.style-field,.field.half-field{grid-column:span 1}.field.full-field{grid-column:1/-1}}
+@media(max-width:760px){.shell{padding:0 18px 24px}.masthead{height:52px;margin-bottom:20px}.mast-meta{gap:8px;font-size:10px}.mast-meta span{padding-left:8px}.workspace{grid-template-columns:1fr;gap:28px}.preview{position:static;grid-row:1;padding:0 0 22px;border-left:0;border-bottom:1px solid var(--border)}.editor{grid-row:2}.prompt{min-height:220px;max-height:48vh}.bottom{flex-direction:column;gap:4px}}
+@media(max-width:480px){.shell{padding-left:14px;padding-right:14px}.section-head h1,.section-head h2{font-size:23px}.identity-grid{grid-template-columns:1fr 1fr;gap:12px}.field.title-field,.field.style-field,.field.half-field{grid-column:span 1}.field.style-field,.field.full-field{grid-column:1/-1}.slice{grid-template-columns:62px minmax(0,1fr);gap:12px;padding:16px 0}.slice-index{font-size:34px}.slice-meta h3{font-size:12px}.slice-meta p{font-size:10px}.slice-fields{grid-template-columns:1fr}.slice-fields .purpose-field,.slice-fields .arrangement-field{grid-column:auto}.preview-head h2{font-size:25px}.tabs{gap:14px}.tab{font-size:11px}.actions{grid-template-columns:1fr 1fr}.bottom{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body><main class="shell">
-<section class="output"><div class="outtop"><div><h2>03 / Your prompt</h2><p class="sub output-sub">Focused brief for the selected slice</p></div></div>
-<div class="tabs" role="tablist"><button class="tab active" data-tab="0">01 · Opening</button><button class="tab" data-tab="1">02 · Develop</button><button class="tab" data-tab="2">03 · Payoff</button></div>
-<div id="prompt" class="prompt" aria-live="polite"></div><div class="count" id="count"></div>
-<div class="actions"><button class="btn primary" id="copy">Copy this prompt</button><button class="btn" id="all">Copy all 3 prompts</button><button class="btn ghost" id="download">Export .txt</button></div>
-<div class="note">This is a prompt-planning tool, not a Suno integration. It does not reset Suno's token or credit limits. Shorter, section-specific briefs can improve creative control, but results still depend on the model, settings, lyrics and continuation method.</div>
-</section>
-<div class="layout">
-<section class="panel"><h2>01 / Song identity</h2><p class="sub">These anchors are repeated in every section so the generations feel related.</p>
-<div class="field"><label for="title">Working title</label><input id="title" placeholder="e.g. Neon Afterglow"></div>
-<div class="field"><label for="style">Core sound / style</label><textarea id="style" placeholder="Genre, era, tempo feel, instruments, production character…">Melodic electronic pop, warm analogue synths, punchy live-feeling drums, atmospheric textures</textarea></div>
-<div class="two"><div class="field"><label for="voice">Vocal identity</label><input id="voice" placeholder="e.g. intimate low male vocal"></div><div class="field"><label for="bpm">Tempo / key (optional)</label><input id="bpm" placeholder="e.g. 118 BPM, F# minor"></div></div>
-<div class="field"><label for="anchors">Must-stay-consistent details</label><textarea id="anchors" placeholder="Recurring instrument, vocal tone, mix, signature motif…">Close, expressive vocal; wide but uncluttered synth layers; rounded bass; crisp drums</textarea></div>
-<div class="field"><label for="avoid">Avoid</label><textarea id="avoid" placeholder="Sounds or habits you don't want…">Generic EDM drop, overcompressed mix, random genre switches, vocal chops</textarea></div>
-<div class="field"><label for="continuity">Continuity note</label><textarea id="continuity" placeholder="What should carry over from one slice to the next?">Keep the same vocalist, harmonic world and central melodic motif. Make each section feel like the next chapter of one track.</textarea></div>
-<div class="note"><strong>Workflow tip:</strong> Generate a strong first slice, then use Suno's available continuation / extend / reference-audio workflow where it fits. Reusing text alone cannot guarantee an identical voice or seamless audio join.</div>
-</section>
-<section class="panel"><h2>02 / Shape the arrangement</h2><p class="sub">Three focused passes. Change the section brief to match your actual song.</p>
-<div class="steps">
-<article class="step"><div class="stephead"><div class="stepname"><span class="num">01</span><div><strong>Opening / establish</strong><small>Give the listener the world of the song</small></div></div></div><div class="stepbody">
-<div class="field"><label for="s1purpose">Section job</label><input id="s1purpose" value="Establish the groove, mood and main musical identity"></div>
-<div class="field"><label for="s1arr">Arrangement & energy</label><textarea id="s1arr">Start with a distinctive instrumental hook. Bring in the groove gradually, then introduce the lead vocal. Keep the arrangement spacious and memorable.</textarea></div>
-<div class="field"><label for="s1lyrics">Lyrics / vocal direction</label><textarea id="s1lyrics" placeholder="Paste lyrics, a chorus idea, or vocal instructions…"></textarea></div>
-<div class="field"><label for="s1moment">Signature moment</label><input id="s1moment" placeholder="e.g. A two-bar synth motif answers the vocal"></div>
-</div></article>
-<article class="step"><div class="stephead"><div class="stepname"><span class="num">02</span><div><strong>Development / evolve</strong><small>Build on the established identity</small></div></div></div><div class="stepbody">
-<div class="field"><label for="s2purpose">Section job</label><input id="s2purpose" value="Add movement, contrast and emotional lift without changing genre"></div>
-<div class="field"><label for="s2arr">Arrangement & energy</label><textarea id="s2arr">Develop the existing groove with a new counter-melody and richer percussion. Increase harmonic tension and vocal intensity. Add layers in stages; avoid an abrupt style reset.</textarea></div>
-<div class="field"><label for="s2lyrics">Lyrics / vocal direction</label><textarea id="s2lyrics" placeholder="Paste the next lyric section or vocal instructions…"></textarea></div>
-<div class="field"><label for="s2moment">Signature moment</label><input id="s2moment" placeholder="e.g. Brief drum drop before the next refrain"></div>
-</div></article>
-<article class="step"><div class="stephead"><div class="stepname"><span class="num">03</span><div><strong>Payoff / resolve</strong><small>Deliver a satisfying final chapter</small></div></div></div><div class="stepbody">
-<div class="field"><label for="s3purpose">Section job</label><input id="s3purpose" value="Deliver the emotional peak, then resolve the song naturally"></div>
-<div class="field"><label for="s3arr">Arrangement & energy</label><textarea id="s3arr">Bring back the main hook with the fullest version of the arrangement. Reach a clear emotional peak, then strip elements away for a deliberate outro. End cleanly; do not introduce a new genre or unrelated section.</textarea></div>
-<div class="field"><label for="s3lyrics">Lyrics / vocal direction</label><textarea id="s3lyrics" placeholder="Paste final lyrics, ad-libs, or outro direction…"></textarea></div>
-<div class="field"><label for="s3moment">Signature moment</label><input id="s3moment" placeholder="e.g. Final vocal line hangs over the motif as drums fall away"></div>
-</div></article></div>
-</section>
-
+<header class="masthead">
+  <a class="wordmark" href="#" aria-label="Suno Slice home"><span class="wordmark-mark">S/</span><span>Suno Slice</span></a>
+  <div class="mast-meta"><span>SONG PROMPT WORKSPACE</span><span>LOCAL SESSION · NO UPLOAD</span></div>
+</header>
+<div class="workspace">
+  <div class="editor">
+    <section class="editor-section" aria-labelledby="identity-heading">
+      <div class="section-head"><h1 id="identity-heading">Song identity</h1><span class="section-index">01 / SONIC DNA</span></div>
+      <div class="identity-grid">
+        <div class="field title-field"><label for="title">Working title</label><input id="title" placeholder="e.g. Neon Afterglow"></div>
+        <div class="field style-field"><label for="style">Core sound / style</label><input id="style" placeholder="Genre, era, instruments, production…" value="Melodic electronic pop, warm analogue synths, punchy live-feeling drums, atmospheric textures"></div>
+        <div class="field half-field"><label for="voice">Vocal identity</label><input id="voice" placeholder="e.g. Intimate low male vocal"></div>
+        <div class="field half-field"><label for="bpm">Tempo / key</label><input id="bpm" placeholder="e.g. 118 BPM, F# minor"></div>
+        <div class="field half-field"><label for="anchors">Keep consistent</label><textarea class="compact" id="anchors" placeholder="Recurring instruments, vocal tone, mix…">Close, expressive vocal; wide but uncluttered synth layers; rounded bass; crisp drums</textarea></div>
+        <div class="field half-field"><label for="avoid">Avoid</label><textarea class="compact" id="avoid" placeholder="Sounds or habits to leave out…">Generic EDM drop, overcompressed mix, random genre switches, vocal chops</textarea></div>
+        <div class="field full-field"><label for="continuity">Continuity across slices</label><input id="continuity" value="Keep the same vocalist, harmonic world and central melodic motif. Make each section feel like the next chapter of one track." placeholder="What should carry over from one section to the next?"></div>
+      </div>
+      <p class="workflow-note"><strong>Workflow:</strong> Build the first slice, then use Suno's extend or reference-audio workflow where it fits. Reusing text alone cannot guarantee an identical voice or seamless join.</p>
+    </section>
+    <section class="editor-section" aria-labelledby="arrangement-heading">
+      <div class="section-head arrangement-head"><h2 id="arrangement-heading">Arrangement</h2><span class="section-index">02 / THREE PASSES</span></div>
+      <article class="slice">
+        <div class="slice-meta"><span class="slice-index">01</span><h3>Opening</h3><p>Establish the world</p></div>
+        <div class="slice-fields">
+          <div class="field purpose-field"><label for="s1purpose">Section job</label><input id="s1purpose" value="Establish the groove, mood and main musical identity"></div>
+          <div class="field arrangement-field"><label for="s1arr">Arrangement & energy</label><textarea id="s1arr">Start with a distinctive instrumental hook. Bring in the groove gradually, then introduce the lead vocal. Keep the arrangement spacious and memorable.</textarea></div>
+          <div class="field"><label for="s1lyrics">Lyrics / vocal direction</label><textarea id="s1lyrics" placeholder="Lyrics, chorus idea, or vocal instructions…"></textarea></div>
+          <div class="field"><label for="s1moment">Signature moment</label><textarea class="compact" id="s1moment" placeholder="e.g. A two-bar synth motif answers the vocal"></textarea></div>
+        </div>
+      </article>
+      <article class="slice">
+        <div class="slice-meta"><span class="slice-index">02</span><h3>Development</h3><p>Raise the energy</p></div>
+        <div class="slice-fields">
+          <div class="field purpose-field"><label for="s2purpose">Section job</label><input id="s2purpose" value="Add movement, contrast and emotional lift without changing genre"></div>
+          <div class="field arrangement-field"><label for="s2arr">Arrangement & energy</label><textarea id="s2arr">Develop the existing groove with a new counter-melody and richer percussion. Increase harmonic tension and vocal intensity. Add layers in stages; avoid an abrupt style reset.</textarea></div>
+          <div class="field"><label for="s2lyrics">Lyrics / vocal direction</label><textarea id="s2lyrics" placeholder="Next lyric section or vocal instructions…"></textarea></div>
+          <div class="field"><label for="s2moment">Signature moment</label><textarea class="compact" id="s2moment" placeholder="e.g. Brief drum drop before the next refrain"></textarea></div>
+        </div>
+      </article>
+      <article class="slice">
+        <div class="slice-meta"><span class="slice-index">03</span><h3>Payoff</h3><p>Resolve the track</p></div>
+        <div class="slice-fields">
+          <div class="field purpose-field"><label for="s3purpose">Section job</label><input id="s3purpose" value="Deliver the emotional peak, then resolve the song naturally"></div>
+          <div class="field arrangement-field"><label for="s3arr">Arrangement & energy</label><textarea id="s3arr">Bring back the main hook with the fullest version of the arrangement. Reach a clear emotional peak, then strip elements away for a deliberate outro. End cleanly; do not introduce a new genre or unrelated section.</textarea></div>
+          <div class="field"><label for="s3lyrics">Lyrics / vocal direction</label><textarea id="s3lyrics" placeholder="Final lyrics, ad-libs, or outro direction…"></textarea></div>
+          <div class="field"><label for="s3moment">Signature moment</label><textarea class="compact" id="s3moment" placeholder="e.g. Final vocal line hangs over the motif"></textarea></div>
+        </div>
+      </article>
+    </section>
+  </div>
+  <aside class="preview" aria-labelledby="preview-heading">
+    <div class="preview-head"><div><p class="preview-kicker">03 / OUTPUT</p><h2 id="preview-heading">Live prompt</h2></div><span class="live-state">Updating</span></div>
+    <div class="tabs" role="tablist" aria-label="Choose prompt slice">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="0">01 Opening</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="1">02 Develop</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="2">03 Payoff</button>
+    </div>
+    <div class="prompt-wrap"><div id="prompt" class="prompt" aria-live="polite"></div><div class="count"><span id="count"></span><span>Plain text</span></div></div>
+    <div class="actions"><button class="btn primary" id="copy">Copy this prompt</button><button class="btn" id="all">Copy all 3</button><button class="btn" id="download">Export .txt</button></div>
+    <p class="preview-note">A focused brief for one section of the same track. Edit any field to update this preview; nothing leaves this browser tab.</p>
+  </aside>
 </div>
-<footer class="bottom"><span>Made for experiments, not magic buttons.</span><span>Your inputs stay in this browser tab. Nothing is uploaded.</span></footer>
+<footer class="bottom"><span>Suno Slice · Section-based prompt builder</span><span>Browser-only · Your inputs are not uploaded or saved.</span></footer>
 </main><div class="toast" id="toast" role="status">Copied to clipboard</div>
 <script>
 const $=id=>document.getElementById(id);let active=0;
-// Subtle pointer parallax: shallow tilt only, disabled for touch and reduced-motion users.
-const canTilt=window.matchMedia("(hover: hover) and (pointer: fine)").matches&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-if(canTilt){
-  document.querySelectorAll(".panel,.output,.step").forEach(surface=>{
-    surface.addEventListener("pointermove",event=>{
-      const r=surface.getBoundingClientRect();
-      const x=(event.clientX-r.left)/r.width;
-      const y=(event.clientY-r.top)/r.height;
-      surface.style.setProperty("--pointer-x",(x*100).toFixed(1)+"%");
-      surface.style.setProperty("--pointer-y",(y*100).toFixed(1)+"%");
-      if(event.pointerType!=="touch"){
-        const rx=(.5-y)*2.2, ry=(x-.5)*2.8;
-        surface.style.transform="perspective(1100px) rotateX("+rx.toFixed(2)+"deg) rotateY("+ry.toFixed(2)+"deg) translateZ(2px)";
-      }
-    });
-    surface.addEventListener("pointerleave",()=>{
-      surface.style.transform="";
-      surface.style.removeProperty("--pointer-x");
-      surface.style.removeProperty("--pointer-y");
-    });
-  });
-}
-
 const sections=[{name:"OPENING / ESTABLISH",ids:["s1purpose","s1arr","s1lyrics","s1moment"]},{name:"DEVELOPMENT / EVOLVE",ids:["s2purpose","s2arr","s2lyrics","s2moment"]},{name:"PAYOFF / RESOLVE",ids:["s3purpose","s3arr","s3lyrics","s3moment"]}];
 const val=id=>{const el=$(id);return el&&typeof el.value==="string"?el.value.trim():""};
-function build(i){const s=sections[i],values=s.ids.map(val);const purpose=values[0],arr=values[1],lyrics=values[2],moment=values[3];const blocks=[["SONG: "+(val("title")||"Untitled")+" — "+s.name,"CORE SONIC IDENTITY",val("style"),val("voice")&&"Vocal: "+val("voice"),val("bpm")&&"Tempo/key: "+val("bpm"),val("anchors")&&"Keep consistent: "+val("anchors")].filter(Boolean).join("\n"),["THIS GENERATION'S JOB",purpose].filter(Boolean).join("\n"),["ARRANGEMENT & ENERGY",arr].filter(Boolean).join("\n"),lyrics&&"LYRICS / VOCAL DIRECTION\n"+lyrics,moment&&"SIGNATURE MOMENT\n"+moment,["CONTINUITY",val("continuity")].filter(Boolean).join("\n"),val("avoid")&&"AVOID\n"+val("avoid"),"Make this feel like one intentional section of the same song. Prioritize a distinctive musical identity, clear arrangement development and a natural musical phrase ending. Do not pad the section with repetitive filler or introduce unrelated stylistic ideas."].filter(Boolean);return blocks.join("\n\n")}function render(){const p=build(active);$("prompt").textContent=p;$("count").textContent=p.length.toLocaleString()+" characters · slice "+(active+1)+" of 3";document.querySelectorAll(".tab").forEach((b,i)=>b.classList.toggle("active",i===active))}
-let toastTimer;function toast(msg){if(toastTimer)clearTimeout(toastTimer);$("toast").textContent=msg;$("toast").classList.add("show");toastTimer=setTimeout(()=>$("toast").classList.remove("show"),1700)}
+function build(i){const s=sections[i],values=s.ids.map(val);const purpose=values[0],arr=values[1],lyrics=values[2],moment=values[3];const blocks=[["SONG: "+(val("title")||"Untitled")+" — "+s.name,"CORE SONIC IDENTITY",val("style"),val("voice")&&"Vocal: "+val("voice"),val("bpm")&&"Tempo/key: "+val("bpm"),val("anchors")&&"Keep consistent: "+val("anchors")].filter(Boolean).join("\n"),["THIS GENERATION'S JOB",purpose].filter(Boolean).join("\n"),["ARRANGEMENT & ENERGY",arr].filter(Boolean).join("\n"),lyrics&&"LYRICS / VOCAL DIRECTION\n"+lyrics,moment&&"SIGNATURE MOMENT\n"+moment,["CONTINUITY",val("continuity")].filter(Boolean).join("\n"),val("avoid")&&"AVOID\n"+val("avoid"),"Make this feel like one intentional section of the same song. Prioritize a distinctive musical identity, clear arrangement development and a natural musical phrase ending. Do not pad the section with repetitive filler or introduce unrelated stylistic ideas."].filter(Boolean);return blocks.join("\n\n")}function render(){const p=build(active);$("prompt").textContent=p;$("count").textContent=p.length.toLocaleString()+" characters · slice "+(active+1)+" of 3";document.querySelectorAll(".tab").forEach((b,i)=>{const selected=i===active;b.classList.toggle("active",selected);b.setAttribute("aria-selected",String(selected))})}
+let toastTimer;function toast(msg){if(toastTimer)clearTimeout(toastTimer);$("toast").textContent=msg;$("toast").classList.add("show");toastTimer=setTimeout(()=>$("toast").classList.remove("show"),4000)}
 async function copy(text){try{await navigator.clipboard.writeText(text);toast("Copied to clipboard")}catch{const t=document.createElement("textarea");t.value=text;document.body.append(t);t.select();document.execCommand("copy");t.remove();toast("Copied to clipboard")}}
 document.querySelectorAll("input,textarea").forEach(el=>el.addEventListener("input",render));document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{active=Number(b.dataset.tab);render()}));$("copy").addEventListener("click",()=>copy(build(active)));$("all").addEventListener("click",()=>copy(sections.map((s,i)=>"========== SLICE "+(i+1)+" / "+s.name+" ==========\n\n"+build(i)).join("\n\n\n")));$("download").addEventListener("click",()=>{const blob=new Blob([sections.map((s,i)=>"========== SLICE "+(i+1)+" / "+s.name+" ==========\n\n"+build(i)).join("\n\n\n")],{type:"text/plain;charset=utf-8"});const a=document.createElement("a");const url=URL.createObjectURL(blob);a.href=url;a.download=(val("title")||"suno-slices").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".txt";a.style.display="none";document.body.append(a);try{a.click();toast("Prompt pack exported")}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}});render();
 </script></body></html>
