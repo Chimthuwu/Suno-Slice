@@ -10,7 +10,7 @@ A tiny, browser-only prompt planner for building a song in three focused generat
 
 Open [Suno Slice](https://suno-slice.pages.dev/) or open `index.html` locally in a browser. Fill in the shared song identity, customize the three section briefs, then copy one prompt, copy the complete prompt pack, or export it as a text file.
 
-The live preview follows the section you are editing. `Ctrl`/`⌘` + `Enter` copies it. Nothing is saved, so the browser warns you before you leave with edits you haven't copied (all three) or exported.
+Pick a slice on the waveform tape to edit it; the prompt sheet follows, and each waveform reshapes as you write. `Ctrl`/`⌘` + `Enter` copies it. Nothing is saved, so the browser warns you before you leave with edits you haven't copied (all three) or exported.
 
 ## Why slices?
 
