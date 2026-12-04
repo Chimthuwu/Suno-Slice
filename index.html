@@ -7,8 +7,8 @@
 <link rel="canonical" href="https://suno-slice.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Suno Slice">
-<meta property="og:title" content="Suno Slice — Song in Three Movements">
-<meta property="og:description" content="A cinematic three-part workspace for shaping one song across connected generations.">
+<meta property="og:title" content="Suno Slice — Song Prompt Builder">
+<meta property="og:description" content="Build focused, connected prompts for each section of a song in Suno.">
 <meta property="og:url" content="https://suno-slice.pages.dev/">
 <meta property="og:image" content="https://suno-slice.pages.dev/og-image.jpg">
 <meta property="og:image:secure_url" content="https://suno-slice.pages.dev/og-image.jpg">
@@ -17,11 +17,11 @@
 <meta property="og:image:height" content="315">
 <meta property="og:image:alt" content="Preview of the Suno Slice dark section studio interface, with song identity settings and three connected prompt slices for opening, development and payoff.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Suno Slice — Section Studio">
-<meta name="twitter:description" content="Shape one song across three connected generations.">
+<meta name="twitter:title" content="Suno Slice — Song Prompt Builder">
+<meta name="twitter:description" content="Build focused, connected prompts for each section of a song in Suno.">
 <meta name="twitter:image" content="https://suno-slice.pages.dev/og-image.jpg">
 <meta name="twitter:image:alt" content="Suno Slice section studio interface showing the three-part prompt builder.">
-<title>Suno Slice — Section Studio</title>
+<title>Suno Slice</title>
 <style>/* Point of view: a cinematic three-movement opening leads into a practical prompt studio. */
 :root{
   color-scheme:dark;
@@ -147,29 +147,11 @@ button{cursor:pointer}
 </style>
 </head>
 <body><main class="shell">
-<header class="top"><div class="brand"><div class="mark">S</div><div><strong>SUNO SLICE</strong><small>Section-by-section song builder</small></div></div><div class="pill">Prompt studio · v1.0</div></header>
-<section class="cinematic-intro" aria-labelledby="intro-title">
-<div class="intro-copy">
-<div class="intro-kicker">A study in three movements</div>
-<h1 id="intro-title">Let the song <em>unfold.</em></h1>
-<p>One sonic identity. Three distinct moments. Shape the opening, build the tension, and give the ending room to land.</p>
-<div class="intro-sequence" aria-label="Three song movements"><span><b>01</b> Establish</span><span><b>02</b> Evolve</span><span><b>03</b> Resolve</span></div>
-</div>
-<div class="intro-art" aria-hidden="true">
-<div class="sound-orbit"><i class="orbit-dot"></i></div>
-<svg class="waveform" viewBox="0 0 480 140" preserveAspectRatio="none">
-<path class="wave-echo" d="M0 70 C24 70 24 48 48 48 S72 92 96 92 120 34 144 34 168 106 192 106 216 55 240 55 264 82 288 82 312 22 336 22 360 112 384 112 408 52 432 52 456 70 480 70"/>
-<path d="M0 70 C24 70 24 48 48 48 S72 92 96 92 120 34 144 34 168 106 192 106 216 55 240 55 264 82 288 82 312 22 336 22 360 112 384 112 408 52 432 52 456 70 480 70"/>
-</svg>
-<div class="intro-caption">A sound in motion · 001—003</div>
-</div>
-</section>
 <section class="output"><div class="outtop"><div><h2>03 / Your prompt</h2><p class="sub output-sub">Focused brief for the selected slice</p></div></div>
 <div class="tabs" role="tablist"><button class="tab active" data-tab="0">01 · Opening</button><button class="tab" data-tab="1">02 · Develop</button><button class="tab" data-tab="2">03 · Payoff</button></div>
 <div id="prompt" class="prompt" aria-live="polite"></div><div class="count" id="count"></div>
 <div class="actions"><button class="btn primary" id="copy">Copy this prompt</button><button class="btn" id="all">Copy all 3 prompts</button><button class="btn ghost" id="download">Export .txt</button></div>
 <div class="note">This is a prompt-planning tool, not a Suno integration. It does not reset Suno's token or credit limits. Shorter, section-specific briefs can improve creative control, but results still depend on the model, settings, lyrics and continuation method.</div>
-</section>
 </section>
 <div class="layout">
 <section class="panel"><h2>01 / Song identity</h2><p class="sub">These anchors are repeated in every section so the generations feel related.</p>
