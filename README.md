@@ -10,7 +10,7 @@ A tiny, browser-only prompt planner for building a song in three focused generat
 
 Open [Suno Slice](https://suno-slice.pages.dev/) or open `index.html` locally in a browser. Fill in the shared song identity, customize the three section briefs, then copy one prompt, copy the complete prompt pack, or export it as a text file.
 
-Pick a slice on the waveform tape to edit it; the prompt sheet follows, and each waveform reshapes as you write. `Ctrl`/`⌘` + `Enter` copies it. Nothing is saved, so the browser warns you before you leave with edits you haven't copied (all three) or exported.
+The song is shown as a disc cut into three slices: drag to spin it, or click a slice or the timeline to edit it. Tags add common sound ideas in one tap. `Ctrl`/`⌘` + `Enter` copies the current prompt. Nothing is saved, so the browser warns you before you leave with edits you haven't copied (all three) or exported.
 
 ## Why slices?
 
@@ -20,7 +20,9 @@ A long, broad prompt can leave too many decisions to one generation. This tool e
 
 ## Privacy
 
-All prompt building happens locally in the browser. There is no backend, analytics, account, or upload.
+All prompt building happens locally in the browser. There is no backend, analytics, account, or upload. Your song is not saved. The only thing stored is your motion on/off choice, if you make one.
+
+Motion follows your system setting. If your system has animations turned off, use the **Motion** button in the app to turn them on for this site.
 
 ## Deploy
 
@@ -30,4 +32,4 @@ Cloudflare Pages is connected to this GitHub repository. Commits pushed to `main
 
 Single-file HTML/CSS/JavaScript. No dependencies, build step, API keys, or server.
 
-Fonts are self-hosted in `fonts/`, so no third-party requests are made: [Geist](https://github.com/vercel/geist-font) and [Fraunces](https://github.com/undercasetype/Fraunces), both under the SIL Open Font License (see the license files there).
+Fonts are self-hosted in `fonts/`, so no third-party requests are made: [Geist](https://github.com/vercel/geist-font) and [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), both under the SIL Open Font License (see the license files there).
