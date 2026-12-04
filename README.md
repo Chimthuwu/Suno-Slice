@@ -8,7 +8,7 @@ A tiny, browser-only prompt planner for building a song in three focused generat
 
 ## Use it
 
-Open the live app (once Pages is enabled) or open `index.html` locally in a browser. Fill in the shared song identity, customize the three section briefs, then copy one prompt, copy the complete prompt pack, or export it as a text file.
+Open [Suno Slice](https://suno-slice.pages.dev/) or open `index.html` locally in a browser. Fill in the shared song identity, customize the three section briefs, then copy one prompt, copy the complete prompt pack, or export it as a text file.
 
 ## Why slices?
 
@@ -22,7 +22,7 @@ All prompt building happens locally in the browser. There is no backend, analyti
 
 ## Deploy
 
-The repository includes a GitHub Actions workflow for GitHub Pages. In **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions**. The workflow then publishes the static site on pushes to `main`.
+Cloudflare Pages is connected to this GitHub repository. Commits pushed to `main` trigger production deployments automatically.
 
 ## Tech
 
