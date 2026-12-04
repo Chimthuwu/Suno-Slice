@@ -10,6 +10,8 @@ A tiny, browser-only prompt planner for building a song in three focused generat
 
 Open [Suno Slice](https://suno-slice.pages.dev/) or open `index.html` locally in a browser. Fill in the shared song identity, customize the three section briefs, then copy one prompt, copy the complete prompt pack, or export it as a text file.
 
+The live preview follows the section you are editing. `Ctrl`/`⌘` + `Enter` copies it. Nothing is saved, so the browser warns you before you leave with edits you haven't copied (all three) or exported.
+
 ## Why slices?
 
 A long, broad prompt can leave too many decisions to one generation. This tool encourages a narrower brief for each section while repeating the key sound and continuity anchors. Use Suno's available Extend / continuation / reference-audio features when appropriate to help join sections.
@@ -27,3 +29,5 @@ Cloudflare Pages is connected to this GitHub repository. Commits pushed to `main
 ## Tech
 
 Single-file HTML/CSS/JavaScript. No dependencies, build step, API keys, or server.
+
+Fonts are self-hosted in `fonts/`, so no third-party requests are made: [Geist](https://github.com/vercel/geist-font) and [Fraunces](https://github.com/undercasetype/Fraunces), both under the SIL Open Font License (see the license files there).
