@@ -54,7 +54,7 @@ button{cursor:pointer}
 .hero p{color:var(--fg-muted);font-size:var(--text-lg);max-width:620px;margin:0}
 .output{grid-column:span 5;min-width:0;border:1px solid var(--border);background:var(--surface);padding:var(--space-4);display:flex;flex-direction:column}
 .outtop{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-3)}
-.outtop h2,.panel h2{font-size:var(--text-sm);letter-spacing:.02em;margin:0;font-weight:750}
+.output-sub{margin:var(--space-1) 0 0}.outtop h2,.panel h2{font-size:var(--text-sm);letter-spacing:.02em;margin:0;font-weight:750}
 .sub{color:var(--fg-subtle);font-size:var(--text-xs);margin:var(--space-1) 0 var(--space-4)}
 .tabs{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-bottom:var(--space-3)}
 .tab{border:1px solid var(--border);background:transparent;color:var(--fg-muted);padding:var(--space-2) var(--space-3);font-size:var(--text-xs);border-radius:var(--radius);transition:color var(--dur-fast) var(--ease-ui),border-color var(--dur-fast) var(--ease-ui),background var(--dur-fast) var(--ease-ui)}
@@ -108,7 +108,7 @@ button{cursor:pointer}
 <section class="hero-grid">
 <section class="hero"><div class="eyebrow">Keep the good part going</div><h1>Build the song in <span>slices.</span></h1><p>Give each generation one clear job. Keep the sonic identity consistent, then deliberately evolve the arrangement instead of asking one prompt to carry an entire song.</p></section>
 
-<section class="output"><div class="outtop"><div><h2>03 / Your prompt</h2><p class="sub" style="margin:3px 0 0">Focused brief for the selected slice</p></div></div>
+<section class="output"><div class="outtop"><div><h2>03 / Your prompt</h2><p class="sub" class="sub output-sub">Focused brief for the selected slice</p></div></div>
 <div class="tabs" role="tablist"><button class="tab active" data-tab="0">01 · Opening</button><button class="tab" data-tab="1">02 · Develop</button><button class="tab" data-tab="2">03 · Payoff</button></div>
 <div id="prompt" class="prompt" aria-live="polite"></div><div class="count" id="count"></div>
 <div class="actions"><button class="btn primary" id="copy">Copy this prompt</button><button class="btn" id="all">Copy all 3 prompts</button><button class="btn ghost" id="download">Export .txt</button></div>
