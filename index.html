@@ -68,6 +68,30 @@ button{cursor:pointer}
 .intro-sequence b{color:var(--fg-muted);font-weight:600;margin-right:6px}
 .intro-sequence span:nth-child(2){text-align:center}.intro-sequence span:nth-child(3){text-align:right}
 .output{grid-column:1/-1;min-width:0;border:1px solid var(--border);background:var(--surface);padding:var(--space-4);display:flex;flex-direction:column}
+/* Interactive finish: restrained chromatic edges, pointer-lit surfaces and shallow 3D response. */
+.panel,.output,.step{position:relative;transform-style:preserve-3d;will-change:transform;transition:transform 260ms cubic-bezier(.2,.8,.2,1),border-color 220ms ease,box-shadow 220ms ease,background 220ms ease}
+.panel:before,.output:before,.step:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;z-index:2;background:radial-gradient(380px circle at var(--pointer-x,50%) var(--pointer-y,50%),rgba(183,239,114,.095),transparent 58%);transition:opacity 220ms ease}
+.panel:after,.output:after,.step:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;z-index:3;border:1px solid transparent;background:linear-gradient(115deg,rgba(0,245,255,.18),transparent 28%,transparent 68%,rgba(255,0,180,.16)) border-box;mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);mask-composite:exclude;transition:opacity 220ms ease}
+.panel:hover,.output:hover,.step:hover{border-color:rgba(183,239,114,.48);box-shadow:0 18px 42px rgba(0,0,0,.24),0 0 24px rgba(0,245,255,.035)}
+.panel:hover:before,.output:hover:before,.step:hover:before,.panel:hover:after,.output:hover:after,.step:hover:after{opacity:1}
+.panel>* ,.output>* ,.step>*{position:relative;z-index:1}
+.tab{position:relative;transform:translateZ(0);transition:color 160ms ease,border-color 160ms ease,background 160ms ease,transform 220ms cubic-bezier(.2,.8,.2,1),box-shadow 220ms ease}
+.tab:hover{transform:translateY(-2px) perspective(300px) rotateX(5deg);box-shadow:0 5px 14px rgba(0,0,0,.24),0 0 12px rgba(0,245,255,.07)}
+.tab.active{box-shadow:inset 0 -2px 0 var(--accent),0 0 16px rgba(183,239,114,.06)}
+.btn{position:relative;overflow:hidden;transform:translateZ(0)}
+.btn:after{content:"";position:absolute;inset:-40% auto -40% -60%;width:35%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transition:left 420ms ease}
+.btn:hover:after{left:130%}
+.btn:hover{transform:translateY(-2px) perspective(400px) rotateX(3deg);box-shadow:0 8px 18px rgba(0,0,0,.2),0 0 15px rgba(0,245,255,.055)}
+.field input:hover,.field textarea:hover,.field select:hover{border-color:rgba(183,239,114,.48);box-shadow:0 0 0 1px rgba(0,245,255,.035),inset 0 0 18px rgba(0,245,255,.018)}
+.field input:focus,.field textarea:focus,.field select:focus{box-shadow:0 0 0 3px rgba(183,239,114,.09),0 0 18px rgba(0,245,255,.07)}
+.stephead{transition:background 180ms ease}
+.step:hover .stephead{background:rgba(183,239,114,.035)}
+.mark{position:relative;transition:transform 320ms cubic-bezier(.2,.8,.2,1),box-shadow 220ms ease}
+.brand:hover .mark{transform:perspective(160px) rotateY(24deg) rotateX(10deg);box-shadow:2px 0 rgba(0,245,255,.3),-2px 0 rgba(255,0,180,.22),0 0 18px rgba(183,239,114,.12)}
+.cinematic-intro:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(112deg,transparent 28%,rgba(0,245,255,.035) 44%,rgba(255,0,180,.025) 51%,transparent 66%);transform:translateX(-110%);animation:holo-sweep 8s 1.8s ease-in-out infinite}
+@keyframes holo-sweep{0%,55%{transform:translateX(-110%)}82%,100%{transform:translateX(110%)}}
+@media(hover:none){.panel,.output,.step{will-change:auto}.panel:hover,.output:hover,.step:hover{box-shadow:none}}
+@media(prefers-reduced-motion:reduce){.cinematic-intro:after{animation:none;display:none}.panel,.output,.step,.tab,.btn,.mark{transition:none!important;transform:none!important;box-shadow:none!important}}
 @keyframes intro-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
 @keyframes intro-arrive{from{opacity:0;transform:translateX(24px) scale(.96)}to{opacity:1;transform:translateX(0) scale(1)}}
 @keyframes draw-wave{to{stroke-dashoffset:0}}
@@ -184,6 +208,29 @@ button{cursor:pointer}
 </main><div class="toast" id="toast" role="status">Copied to clipboard</div>
 <script>
 const $=id=>document.getElementById(id);let active=0;
+// Subtle pointer parallax: shallow tilt only, disabled for touch and reduced-motion users.
+const canTilt=window.matchMedia("(hover: hover) and (pointer: fine)").matches&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(canTilt){
+  document.querySelectorAll(".panel,.output,.step").forEach(surface=>{
+    surface.addEventListener("pointermove",event=>{
+      const r=surface.getBoundingClientRect();
+      const x=(event.clientX-r.left)/r.width;
+      const y=(event.clientY-r.top)/r.height;
+      surface.style.setProperty("--pointer-x",(x*100).toFixed(1)+"%");
+      surface.style.setProperty("--pointer-y",(y*100).toFixed(1)+"%");
+      if(event.pointerType!=="touch"){
+        const rx=(.5-y)*2.2, ry=(x-.5)*2.8;
+        surface.style.transform="perspective(1100px) rotateX("+rx.toFixed(2)+"deg) rotateY("+ry.toFixed(2)+"deg) translateZ(2px)";
+      }
+    });
+    surface.addEventListener("pointerleave",()=>{
+      surface.style.transform="";
+      surface.style.removeProperty("--pointer-x");
+      surface.style.removeProperty("--pointer-y");
+    });
+  });
+}
+
 const sections=[{name:"OPENING / ESTABLISH",ids:["s1purpose","s1arr","s1lyrics","s1moment"]},{name:"DEVELOPMENT / EVOLVE",ids:["s2purpose","s2arr","s2lyrics","s2moment"]},{name:"PAYOFF / RESOLVE",ids:["s3purpose","s3arr","s3lyrics","s3moment"]}];
 const val=id=>{const el=$(id);return el&&typeof el.value==="string"?el.value.trim():""};
 function build(i){const s=sections[i],values=s.ids.map(val);const purpose=values[0],arr=values[1],lyrics=values[2],moment=values[3];const blocks=[["SONG: "+(val("title")||"Untitled")+" — "+s.name,"CORE SONIC IDENTITY",val("style"),val("voice")&&"Vocal: "+val("voice"),val("bpm")&&"Tempo/key: "+val("bpm"),val("anchors")&&"Keep consistent: "+val("anchors")].filter(Boolean).join("\n"),["THIS GENERATION'S JOB",purpose].filter(Boolean).join("\n"),["ARRANGEMENT & ENERGY",arr].filter(Boolean).join("\n"),lyrics&&"LYRICS / VOCAL DIRECTION\n"+lyrics,moment&&"SIGNATURE MOMENT\n"+moment,["CONTINUITY",val("continuity")].filter(Boolean).join("\n"),val("avoid")&&"AVOID\n"+val("avoid"),"Make this feel like one intentional section of the same song. Prioritize a distinctive musical identity, clear arrangement development and a natural musical phrase ending. Do not pad the section with repetitive filler or introduce unrelated stylistic ideas."].filter(Boolean);return blocks.join("\n\n")}function render(){const p=build(active);$("prompt").textContent=p;$("count").textContent=p.length.toLocaleString()+" characters · slice "+(active+1)+" of 3";document.querySelectorAll(".tab").forEach((b,i)=>b.classList.toggle("active",i===active))}
