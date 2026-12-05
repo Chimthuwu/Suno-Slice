@@ -1504,7 +1504,7 @@ $("suno-generate").addEventListener("click",async()=>{
 const SUNO_CLOUD_AUTH_KEY="suno-slice.official-mcp-session";
 const SUNO_CLOUD_FLOW_KEY="suno-slice.official-mcp-flow";
 const sunoCloudBadge=$("suno-cloud-badge"),sunoCloudStatus=$("suno-cloud-status"),sunoCloudCredits=$("suno-cloud-credits"),sunoCloudModel=$("suno-cloud-model"),sunoCloudGenerate=$("suno-cloud-generate"),sunoCloudResult=$("suno-cloud-result"),sunoCloudClips=$("suno-cloud-clips");
-let sunoCloudSessionId="",sunoCloudRequestId=0,sunoCloudAllowedModels=[],sunoCloudLastAnalysis=null;
+let sunoCloudSessionId="",sunoCloudRequestId=0,sunoCloudAllowedModels=[],sunoCloudLastAnalysis=null,sunoCloudToolNames={};
 function sunoCloudAuth(){try{return JSON.parse(sessionStorage.getItem(SUNO_CLOUD_AUTH_KEY)||"null")}catch{return null}}
 function saveSunoCloudAuth(auth){sessionStorage.setItem(SUNO_CLOUD_AUTH_KEY,JSON.stringify(auth))}
 function clearSunoCloudAuth(){sessionStorage.removeItem(SUNO_CLOUD_AUTH_KEY);sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);sunoCloudSessionId="";sunoCloudAllowedModels=[];sunoCloudModel.replaceChildren(new Option("Connect your account to load available models",""));sunoCloudModel.disabled=true;sunoCloudGenerate.disabled=true;$("suno-cloud-disconnect").disabled=true;sunoCloudBadge.textContent="Not connected";sunoCloudBadge.dataset.connected="false";sunoCloudCredits.textContent="Not connected";sunoCloudStatus.textContent="Disconnected from Suno."}
@@ -1548,10 +1548,18 @@ function sunoToolValue(result){
   const textParts=(result.content||[]).filter(item=>item.type==="text"&&typeof item.text==="string").map(item=>item.text);
   if(!textParts.length)return result;
   const joined=textParts.join("\n").trim();
-  try{return JSON.parse(joined)}catch{return {text:joined}}
+  try{return JSON.parse(joined)}catch{}
+  const first=joined.indexOf("{");
+  if(first>=0){
+    for(let end=joined.lastIndexOf("}");end>first;end=joined.lastIndexOf("}",end-1)){
+      try{return JSON.parse(joined.slice(first,end+1))}catch{}
+    }
+  }
+  return {text:joined};
 }
 async function sunoCloudTool(name,args={}){
-  const response=await sunoCloudRpc("tools/call",{name,arguments:args});
+  const actualName=sunoCloudToolNames[name]||name;
+  const response=await sunoCloudRpc("tools/call",{name:actualName,arguments:args});
   if(response.message?.result?.isError)throw new Error(sunoToolValue(response.message.result)?.text||"Suno rejected the tool request.");
   return sunoToolValue(response.message?.result);
 }
@@ -1568,7 +1576,18 @@ async function initialiseSunoCloud(){
   const toolsResponse=await sunoCloudRpc("tools/list",{});
   const tools=toolsResponse.message?.result?.tools||[];
   const names=new Set(tools.map(tool=>tool.name));
-  if(!names.has("account-usage")||!names.has("audio-create")||!names.has("audio-retrieve"))throw new Error("This Suno MCP account did not expose the required music-generation tools.");
+  const requiredTools={
+    "account-usage":["account-usage","account_usage"],
+    "audio-create":["audio-create","audio_create"],
+    "audio-retrieve":["audio-retrieve","audio_retrieve"],
+    "audio-analysis":["audio-analysis","audio_analysis"]
+  };
+  sunoCloudToolNames={};
+  for(const [logical,candidates] of Object.entries(requiredTools)){
+    const actual=candidates.find(candidate=>names.has(candidate));
+    if(actual)sunoCloudToolNames[logical]=actual;
+  }
+  if(!sunoCloudToolNames["account-usage"]||!sunoCloudToolNames["audio-create"]||!sunoCloudToolNames["audio-retrieve"])throw new Error("This Suno MCP account did not expose the required music-generation tools.");
   const usage=await sunoCloudTool("account-usage",{});
   const account=usage?.suno_account||usage?.account||usage||{};
   const models=normaliseSunoModels(account.allowed_models||usage.allowed_models||account.models);
@@ -1586,6 +1605,8 @@ async function initialiseSunoCloud(){
 async function finishSunoCloudOAuth(params){
   const flow=JSON.parse(sessionStorage.getItem(SUNO_CLOUD_FLOW_KEY)||"null");
   if(!flow||params.state!==flow.state){sunoCloudStatus.textContent="Suno sign-in state did not match. Start the connection again.";return}
+  if(flow.iss_required&&params.iss!==flow.issuer){sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);sunoCloudStatus.textContent="Suno authorization issuer validation failed.";return}
+  if(params.iss&&flow.issuer&&params.iss!==flow.issuer){sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);sunoCloudStatus.textContent="Suno authorization issuer did not match.";return}
   if(params.error){sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);sunoCloudStatus.textContent=params.error_description||params.error;return}
   try{
     sunoCloudStatus.textContent="Completing Suno authorization…";
@@ -1603,7 +1624,7 @@ $("suno-cloud-connect").addEventListener("click",async()=>{
     const response=await fetch("/api/suno/oauth/start",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
     const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not start Suno sign-in.");
     const verifier=randomSunoString(32),challenge=await sunoPkceChallenge(verifier),state=randomSunoString(24),redirectUri=data.redirect_uri;
-    const flow={client_id:data.client_id,redirect_uri:redirectUri,verifier,state};
+    const flow={client_id:data.client_id,redirect_uri:redirectUri,verifier,state,issuer:data.issuer,iss_required:!!data.iss_required};
     sessionStorage.setItem(SUNO_CLOUD_FLOW_KEY,JSON.stringify(flow));
     const url=new URL(data.authorization_endpoint);
     url.searchParams.set("response_type","code");url.searchParams.set("client_id",data.client_id);url.searchParams.set("redirect_uri",redirectUri);
@@ -1661,8 +1682,8 @@ async function pollSunoCloudClips(ids){
         }
         if(clip.status==="complete"||clip.status==="error"||clip.status==="failed"){
           pending.delete(id);
-          if(clip.status==="complete"&&!sunoCloudLastAnalysis){
-            try{sunoCloudLastAnalysis=await sunoCloudTool("audio-analysis",{id})}catch(error){sunoCloudLastAnalysis={id,analysis_error:error.message}}
+          if(clip.status==="complete"&&sunoCloudToolNames["audio-analysis"]){
+            try{sunoCloudLastAnalysis={...(sunoCloudLastAnalysis||{}),[id]:await sunoCloudTool("audio-analysis",{id})}}catch(error){sunoCloudLastAnalysis={...(sunoCloudLastAnalysis||{}),[id]:{analysis_error:error.message}}}
           }
         }
       }catch(error){const card=Array.from(sunoCloudClips.children).find(item=>item.dataset.clipId===id);if(card)card.querySelector(".suno-meta").textContent="Status check: "+error.message}
