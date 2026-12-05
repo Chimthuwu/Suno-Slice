@@ -1335,7 +1335,6 @@ if(!projects.length){
 }
 projects.forEach(project=>{if(!Array.isArray(project.assets))project.assets=[]});
 const selectedProject=projects[0];
-setProject(selectedProject);
 addEventListener("pagehide",()=>{if(currentProject)saveCurrentProject()});
 addEventListener("pageshow",()=>{render();renderProjectPicker()});
 
@@ -1466,6 +1465,12 @@ $("suno-generate").addEventListener("click",async()=>{
   }catch(error){sunoStatus.textContent=error.message;sunoResult.textContent="Generation failed. Check the bridge logs and Suno account status."}
   finally{button.disabled=!sunoConnected;button.textContent="Generate this song in Suno"}
 });
+
+try{
+  setProject(selectedProject);
+}catch(error){
+  console.error("Suno Slice project restore failed:",error);
+}
 
 </script>
 </body></html>
