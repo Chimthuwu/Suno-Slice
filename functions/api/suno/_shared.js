@@ -50,9 +50,10 @@ export async function discoverSunoOAuth() {
   const authUrl = new URL(authServer);
   const expectedAuthUrl = new URL(SUNO_AUTH_SERVER);
   if (authUrl.origin !== expectedAuthUrl.origin ||
-      authUrl.pathname.replace(/\\/+$/, "") !== expectedAuthUrl.pathname.replace(/\\/+$/, "")) {
+      authUrl.pathname.replace(/\/+$/, "") !== expectedAuthUrl.pathname.replace(/\/+$/, "")) {
     throw new Error("Suno returned an unexpected authorization server.");
   }
+
   const metadataUrl = authUrl.origin + "/.well-known/oauth-authorization-server" + authUrl.pathname;
   const metadataResponse = await fetch(metadataUrl, { headers: { Accept: "application/json" } });
   if (!metadataResponse.ok) throw new Error("Suno OAuth server metadata returned " + metadataResponse.status);
