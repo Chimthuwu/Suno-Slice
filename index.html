@@ -1507,6 +1507,43 @@ const sunoCloudBadge=$("suno-cloud-badge"),sunoCloudStatus=$("suno-cloud-status"
 let sunoCloudSessionId="",sunoCloudRequestId=0,sunoCloudAllowedModels=[],sunoCloudLastAnalysis=null,sunoCloudToolNames={},sunoCloudAdvancedControls=false;
 function sunoCloudAuth(){try{return JSON.parse(sessionStorage.getItem(SUNO_CLOUD_AUTH_KEY)||"null")}catch{return null}}
 function saveSunoCloudAuth(auth){sessionStorage.setItem(SUNO_CLOUD_AUTH_KEY,JSON.stringify(auth))}
+const SUNO_CLOUD_FLOW_TTL=10*60*1000;
+function saveSunoCloudFlow(flow){
+  const payload=JSON.stringify({...flow,created_at:Date.now()}),key=SUNO_CLOUD_FLOW_KEY+":"+flow.state;
+  try{
+    for(let i=localStorage.length-1;i>=0;i--){
+      const existingKey=localStorage.key(i);
+      if(!existingKey?.startsWith(SUNO_CLOUD_FLOW_KEY+":"))continue;
+      try{
+        const existing=JSON.parse(localStorage.getItem(existingKey)||"null");
+        if(!existing||!Number.isFinite(Number(existing.created_at))||Date.now()-Number(existing.created_at)>SUNO_CLOUD_FLOW_TTL)localStorage.removeItem(existingKey);
+      }catch{localStorage.removeItem(existingKey)}
+    }
+    localStorage.setItem(key,payload);
+    try{sessionStorage.setItem(SUNO_CLOUD_FLOW_KEY,payload)}catch{}
+    return true;
+  }catch{
+    try{sessionStorage.setItem(SUNO_CLOUD_FLOW_KEY,payload)}catch{}
+    return false;
+  }
+}
+function takeSunoCloudFlow(state){
+  if(typeof state!=="string"||!state)return null;
+  const key=SUNO_CLOUD_FLOW_KEY+":"+state;
+  let raw=null;
+  try{raw=localStorage.getItem(key);if(raw)localStorage.removeItem(key)}catch{}
+  try{
+    const fallback=sessionStorage.getItem(SUNO_CLOUD_FLOW_KEY);
+    if(!raw&&fallback&&JSON.parse(fallback)?.state===state)raw=fallback;
+    sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);
+  }catch{}
+  if(!raw)return null;
+  try{
+    const flow=JSON.parse(raw),createdAt=Number(flow?.created_at);
+    if(!flow||flow.state!==state||!Number.isFinite(createdAt)||Date.now()-createdAt>SUNO_CLOUD_FLOW_TTL||createdAt>Date.now()+60000)return null;
+    return flow;
+  }catch{return null}
+}
 function clearSunoCloudAuth(){sessionStorage.removeItem(SUNO_CLOUD_AUTH_KEY);sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);sunoCloudSessionId="";sunoCloudAllowedModels=[];sunoCloudToolNames={};sunoCloudAdvancedControls=false;sunoCloudModel.replaceChildren(new Option("Connect your account to load available models",""));sunoCloudModel.disabled=true;sunoCloudGenerate.disabled=true;$("suno-cloud-recommend").disabled=true;$("suno-cloud-connect").disabled=false;$("suno-cloud-disconnect").disabled=true;sunoCloudBadge.textContent="Not connected";sunoCloudBadge.dataset.connected="false";sunoCloudCredits.textContent="Not connected";sunoCloudStatus.textContent="Disconnected from Suno."}
 function randomSunoString(bytes=48){const data=new Uint8Array(bytes);crypto.getRandomValues(data);return Array.from(data,b=>String.fromCharCode(b)).map((_,i)=>data[i].toString(16).padStart(2,"0")).join("")}
 function base64Url(bytes){let binary="";for(const byte of bytes)binary+=String.fromCharCode(byte);return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
@@ -1605,8 +1642,9 @@ async function initialiseSunoCloud(){
   sunoCloudStatus.textContent="Connected to your Suno account · "+models.length+" model(s) available. Generation runs through Suno's hosted service."+(sunoCloudAdvancedControls?"":" Advanced slider controls are not included with this account; Suno defaults will be used.");
 }
 async function finishSunoCloudOAuth(params){
-  const flow=JSON.parse(sessionStorage.getItem(SUNO_CLOUD_FLOW_KEY)||"null");
-  if(!flow||params.state!==flow.state){sunoCloudStatus.textContent="Suno sign-in state did not match. Start the connection again.";$("suno-cloud-connect").disabled=false;return}
+  const flow=takeSunoCloudFlow(params.state);
+  if(!flow||params.state!==flow.state){sunoCloudStatus.textContent="Suno's return page could not find the matching sign-in session. This can happen when the browser opens the callback in a separate tab. Start Connect again; the new flow is shared safely across the tabs.";$("suno-cloud-connect").disabled=false;return}
+  if(!params.code&&!params.error){sunoCloudStatus.textContent="Suno returned without an authorization code. Start Connect again.";$("suno-cloud-connect").disabled=false;return}
   if(flow.iss_required&&params.iss!==flow.issuer){sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);sunoCloudStatus.textContent="Suno authorization issuer validation failed.";$("suno-cloud-connect").disabled=false;return}
   if(params.iss&&flow.issuer&&params.iss!==flow.issuer){sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);sunoCloudStatus.textContent="Suno authorization issuer did not match.";$("suno-cloud-connect").disabled=false;return}
   if(params.error){sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);sunoCloudStatus.textContent=params.error_description||params.error;$("suno-cloud-connect").disabled=false;return}
@@ -1627,12 +1665,12 @@ $("suno-cloud-connect").addEventListener("click",async()=>{
     const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not start Suno sign-in.");
     const verifier=randomSunoString(32),challenge=await sunoPkceChallenge(verifier),state=randomSunoString(24),redirectUri=data.redirect_uri;
     const flow={client_id:data.client_id,redirect_uri:redirectUri,verifier,state,issuer:data.issuer,iss_required:!!data.iss_required};
-    sessionStorage.setItem(SUNO_CLOUD_FLOW_KEY,JSON.stringify(flow));
+    const sharedFlow=saveSunoCloudFlow(flow);
     const url=new URL(data.authorization_endpoint);
     url.searchParams.set("response_type","code");url.searchParams.set("client_id",data.client_id);url.searchParams.set("redirect_uri",redirectUri);
     url.searchParams.set("code_challenge",challenge);url.searchParams.set("code_challenge_method","S256");url.searchParams.set("state",state);
     if(data.scope)url.searchParams.set("scope",data.scope);if(data.resource)url.searchParams.set("resource",data.resource);
-    if(popup)popup.location.href=url.toString();else location.href=url.toString();
+    if(popup&&sharedFlow)popup.location.href=url.toString();else{if(popup)popup.close();location.href=url.toString()}
   }catch(error){if(popup)popup.close();sunoCloudStatus.textContent="Could not start Suno sign-in: "+error.message;button.disabled=false}
 });
 $("suno-cloud-disconnect").addEventListener("click",clearSunoCloudAuth);
@@ -1711,6 +1749,7 @@ window.addEventListener("message",event=>{
   const params=new URLSearchParams(location.search);
   if(!params.has("code")&&!params.has("error"))return;
   const callback={type:"suno-slice-oauth-callback",code:params.get("code"),state:params.get("state"),error:params.get("error"),error_description:params.get("error_description")};
+  history.replaceState(null,"",location.pathname+location.hash);
   if(window.opener&&window.opener!==window){
     window.opener.postMessage(callback,location.origin);
     window.close();
