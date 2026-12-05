@@ -73,6 +73,10 @@ body[data-slice="0"] .logo .w0,body[data-slice="1"] .logo .w1,body[data-slice="2
 .song input:hover{background:var(--surface-2)}
 .song input:focus{background:var(--surface-2);border-color:var(--accent);outline:0}
 ::placeholder{color:var(--fg-subtle)}
+.project-tools{display:flex;align-items:center;gap:8px;min-width:0}
+.project-tools select{height:40px;max-width:168px;min-width:112px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-2);color:var(--fg);padding:0 10px;font:600 var(--text-xs)/1 var(--font-body);outline:0}
+.project-tools select:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:2px}
+.project-tools .btn{min-height:40px;padding:0 12px}
 .top-actions{display:flex;gap:8px}
 .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-2);font-size:var(--text-sm);font-weight:600;text-decoration:none;color:var(--fg);white-space:nowrap;transition:border-color var(--dur-fast) var(--ease-ui),background-color var(--dur-fast) var(--ease-ui),transform var(--dur-fast) var(--ease-ui),box-shadow var(--dur-base) var(--ease-ui)}
 .btn:hover{border-color:var(--accent);transform:translateY(-1px)}
@@ -119,11 +123,32 @@ body[data-slice="2"] .thumb{transform:translateX(200%)}
 .tab[aria-selected="true"] .eq i{background:var(--accent);opacity:1;animation:bounce 900ms var(--ease-ui) infinite alternate;animation-delay:calc(var(--n)*-137ms)}
 @keyframes bounce{to{transform:scaleY(calc(var(--h,.2)*.5))}}
 
-.switch{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:12px 12px 0;padding:4px;border-radius:var(--pill);background:var(--bg);border:1px solid var(--border)}
-.switch::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:var(--pill);background:var(--surface-2);border:1px solid var(--border-strong);transition:transform var(--dur-slow) var(--ease-out)}
+.switch{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 12px 0;padding:4px;border-radius:var(--pill);background:var(--bg);border:1px solid var(--border)}
+.switch::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:var(--pill);background:var(--surface-2);border:1px solid var(--border-strong);transition:transform var(--dur-slow) var(--ease-out)}
 .switch[data-view="sound"]::before{transform:translateX(100%)}
+.switch[data-view="references"]::before{transform:translateX(200%)}
 .switch button{position:relative;border:0;background:transparent;border-radius:var(--pill);padding:8px;font-size:var(--text-sm);font-weight:600;color:var(--fg-subtle)}
 .switch button[aria-pressed="true"]{color:var(--fg)}
+.reference-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.reference-heading h3{font:700 var(--text-base)/1.25 var(--font-display)}
+.reference-heading p{margin-top:4px;color:var(--fg-subtle);font-size:var(--text-xs)}
+.reference-heading>span{flex:none;color:var(--fg-subtle);font-size:var(--text-xs);font-variant-numeric:tabular-nums}
+.audio-drop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;border:1px dashed var(--border-strong);border-radius:var(--radius);background:var(--bg);transition:border-color var(--dur-fast) var(--ease-ui),background-color var(--dur-fast) var(--ease-ui)}
+.audio-drop.drag-over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--bg))}
+.audio-drop>span{flex:1 1 160px;color:var(--fg-subtle);font-size:var(--text-xs);line-height:1.45}
+#audio-files{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.audio-add{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border:1px solid var(--accent);border-radius:var(--radius);background:var(--accent);color:var(--accent-fg);font-size:var(--text-xs);font-weight:700;cursor:pointer}
+.audio-list{display:grid;gap:10px}
+.audio-empty{padding:14px 0;color:var(--fg-subtle);font-size:var(--text-xs)}
+.audio-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.audio-item:last-child{border-bottom:0}
+.audio-info{min-width:0}
+.audio-info strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--text-sm);font-weight:600}
+.audio-info span{display:block;margin-top:3px;color:var(--fg-subtle);font-size:var(--text-xs)}
+.audio-item audio{grid-column:1/-1;width:100%;height:34px;accent-color:var(--accent)}
+.audio-remove{align-self:start;border:1px solid var(--border);border-radius:var(--radius);background:transparent;color:var(--fg-subtle);padding:5px 8px;font-size:var(--text-xs)}
+.audio-remove:hover{border-color:var(--border-strong);color:var(--fg)}
+.audio-privacy{color:var(--fg-subtle);font-size:var(--text-xs);line-height:1.5}
 .scroll{flex:1;min-height:0;overflow:auto;padding:16px}
 .view{display:flex;flex-direction:column;gap:12px}
 .field{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);transition:border-color var(--dur-fast) var(--ease-ui),box-shadow var(--dur-base) var(--ease-ui),transform var(--dur-base) var(--ease-out)}
@@ -182,6 +207,10 @@ body[data-slice="2"] .thumb{transform:translateX(200%)}
   .top-actions{margin-left:auto}
   .top-actions .btn{min-height:36px;padding:0 12px}
   .top-actions .btn span{display:none}
+  .project-tools{order:2;margin-left:auto}
+  .project-tools select{max-width:145px}
+  .project-tools .btn{min-height:36px}
+  .suno-guide{display:none}
   .main{grid-template-columns:minmax(0,1fr);gap:8px}
   .stage{height:auto;min-height:0}
   .disc-area{flex:none;height:min(86vw,420px)}
@@ -288,8 +317,14 @@ body{background:transparent}
 <div class="app">
   <header class="topbar">
     <a class="logo" href="./" aria-label="Suno Slice home"><svg viewBox="-16 -16 32 32" aria-hidden="true"><path class="w0" d="M2 1H15A15 15 0 0 1-5.600 13.9Z"/><path class="w1" d="M-2.4 1L-8.4 12.5A15 15 0 0 1-8.4-12.5L-2.400-1Z"/><path class="w2" d="M-5.6-13.9A15 15 0 0 1 15-1H2Z"/></svg><span>Suno Slice</span></a>
+    <div class="project-tools">
+      <label class="sr-only" for="project-select">Song library</label>
+      <select id="project-select" aria-label="Song library"><option value="">Song library</option></select>
+      <button type="button" class="btn" id="new-project" title="Create a new song">+ Song</button>
+    </div>
     <div class="song"><label class="sr-only" for="title">Working title</label><input id="title" placeholder="Untitled song — click to name it" autocomplete="off"></div>
     <div class="top-actions">
+      <a class="btn suno-guide" href="https://suno.com/mcp" target="_blank" rel="noopener noreferrer" title="Open Suno's official MCP connection guide"><span>Suno MCP ↗</span></a>
       <button type="button" class="btn" id="motion" aria-pressed="true" aria-label="Motion"><i class="dot" aria-hidden="true"></i><span>Motion</span></button>
       <button type="button" class="btn" id="all" aria-label="Copy all 3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span>Copy all 3</span></button>
       <button type="button" class="btn" id="download" aria-label="Export .txt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span>Export .txt</span></button>
@@ -315,6 +350,7 @@ body{background:transparent}
       <div class="switch" id="switch" data-view="slice" role="group" aria-label="Editor view">
         <button type="button" data-view="slice" aria-pressed="true">This slice</button>
         <button type="button" data-view="sound" aria-pressed="false">Shared sound</button>
+        <button type="button" data-view="references" aria-pressed="false">Audio refs</button>
       </div>
       <div class="scroll" id="scroll">
         <div class="view slice" id="panel-0" role="tabpanel" aria-labelledby="tab-0">
@@ -348,6 +384,16 @@ body{background:transparent}
           <div class="field"><label for="avoid">Avoid</label><textarea id="avoid" placeholder="Sounds or habits to leave out…">Generic EDM drop, overcompressed mix, random genre switches, vocal chops</textarea></div>
           <div class="field"><label for="continuity">Continuity across slices</label><textarea id="continuity" placeholder="What should carry over from one section to the next?">Keep the same vocalist, harmonic world and central melodic motif. Make each section feel like the next chapter of one track.</textarea></div>
         </div>
+        <div class="view" id="references" hidden>
+          <div class="reference-heading"><div><h3>Reference audio</h3><p>Keep demos, loops and previous generations beside this song.</p></div><span id="audio-total">0 files</span></div>
+          <div class="audio-drop" id="audio-drop">
+            <label for="audio-files" class="audio-add">+ Add audio</label>
+            <input id="audio-files" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.aiff,.aif" multiple>
+            <span>Drop audio here, or choose files. MP3, WAV, M4A, FLAC and more.</span>
+          </div>
+          <div class="audio-list" id="audio-list"><p class="audio-empty">No reference audio attached to this song yet.</p></div>
+          <p class="audio-privacy">Files are stored in this browser on this device. They are not uploaded to Suno or to a server.</p>
+        </div>
         <p class="note">Use Suno’s extend or reference-audio workflow to join slices. Reusing text alone can’t guarantee an identical voice or a seamless join.</p>
       </div>
     </section>
@@ -357,7 +403,8 @@ body{background:transparent}
       <div class="prompt" id="prompt" role="region" aria-label="Prompt text" tabindex="0"></div>
       <div class="prompt-foot">
         <button type="button" class="btn primary" id="copy" data-copy><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span>Copy slice 01</span></button>
-        <p>Your song is never uploaded or saved · Ctrl/⌘ + Enter</p>
+        <button type="button" class="btn" id="copy-open-suno">Copy &amp; open Suno ↗</button>
+        <p>Prompts are built locally · Ctrl/⌘ + Enter</p>
       </div>
     </aside>
   </main>
@@ -373,7 +420,7 @@ const sections=[
 ];
 const tabs=[...document.querySelectorAll(".tab")];
 const slices=[...document.querySelectorAll(".slice")];
-const fields=[...document.querySelectorAll("input,textarea")];
+const fields=[...document.querySelectorAll('input:not([type="file"]),textarea')];
 /* Motion is on at every load. The Motion button switches it off for the current page only. */
 let motionOn=true;
 const calm={get matches(){return !motionOn}};
@@ -835,6 +882,7 @@ function render(swap){
   });
   slices.forEach((el,i)=>el.hidden=view!=="slice"||i!==active);
   $("sound").hidden=view!=="sound";
+  $("references").hidden=view!=="references";
   document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String($(c.parentElement.dataset.for).value.includes(c.textContent))));
 }
 function replay(id){const el=$(id);el.replaceWith(el.cloneNode(true))}
@@ -878,7 +926,7 @@ function filename(){
   const slug=val("title").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,"-").slice(0,80).replace(/^-+|-+$/g,"");
   return (slug||"suno-slices")+".txt";
 }
-function edited(){dirty=true;render()}
+function edited(){dirty=true;render();saveCurrentProject()}
 
 fields.forEach(el=>el.addEventListener("input",()=>{edited();life.typed(el)}));
 document.querySelectorAll(".chips").forEach(group=>group.dataset.add.split("|").forEach(word=>{
@@ -910,9 +958,203 @@ $("download").addEventListener("click",()=>{
   dirty=false;toast("Prompt pack exported");
 });
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!e.repeat){e.preventDefault();copyCurrent($("copy"))}});
-/* Nothing is stored, so warn before unexported edits are lost. */
-addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
-addEventListener("pageshow",()=>render());
-render(true);
+/* Local song library + audio reference vault. Text lives in localStorage; audio blobs live in IndexedDB. */
+const PROJECTS_KEY="suno-slice.library.v1";
+const AUDIO_DB_NAME="suno-slice-audio";
+const AUDIO_STORE="files";
+let projects=[];
+let currentProject=null;
+let audioDbPromise=null;
+let audioObjectUrls=new Map();
+let audioRenderToken=0;
+
+const makeId=()=>crypto.randomUUID?crypto.randomUUID():"ss-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9);
+const fieldSnapshot=()=>Object.fromEntries(fields.map(field=>[field.id,field.value]));
+const starterData=fieldSnapshot();
+
+function readProjects(){
+  try{
+    const parsed=JSON.parse(localStorage.getItem(PROJECTS_KEY)||"[]");
+    return Array.isArray(parsed)?parsed.filter(p=>p&&typeof p.id==="string"&&p.data&&typeof p.data==="object"):[];
+  }catch{return[]}
+}
+function writeProjects(){
+  try{localStorage.setItem(PROJECTS_KEY,JSON.stringify(projects));return true}
+  catch{toast("Could not save the song library. Browser storage may be full.");return false}
+}
+function projectLabel(project){
+  const name=(project.data&&project.data.title||"").trim();
+  return name||"Untitled song";
+}
+function renderProjectPicker(){
+  const select=$("project-select");
+  const previous=currentProject&&currentProject.id;
+  select.replaceChildren();
+  projects.forEach((project,index)=>{
+    const option=document.createElement("option");
+    option.value=project.id;
+    const duplicateCount=projects.slice(0,index).filter(p=>projectLabel(p)===projectLabel(project)).length;
+    option.textContent=projectLabel(project)+(duplicateCount?" ("+(duplicateCount+1)+")":"");
+    select.append(option);
+  });
+  if(previous)select.value=previous;
+  select.title=projects.length+" saved song"+(projects.length===1?"":"s");
+}
+function saveCurrentProject(){
+  if(!currentProject)return;
+  currentProject.data=fieldSnapshot();
+  currentProject.title=projectLabel(currentProject);
+  currentProject.updatedAt=Date.now();
+  dirty=false;
+  const ok=writeProjects();
+  renderProjectPicker();
+  return ok;
+}
+function clearAudioUrls(){
+  for(const url of audioObjectUrls.values())URL.revokeObjectURL(url);
+  audioObjectUrls.clear();
+}
+function setProject(project){
+  if(!project)return;
+  if(currentProject)saveCurrentProject();
+  currentProject=project;
+  fields.forEach(field=>{field.value=Object.prototype.hasOwnProperty.call(project.data,field.id)?project.data[field.id]:""});
+  dirty=false;
+  renderProjectPicker();
+  $("project-select").value=project.id;
+  if(view!=="slice")setView("slice");
+  else render(true);
+  $("scroll").scrollTop=0;
+  renderAudioReferences();
+}
+function createProject(){
+  if(currentProject)saveCurrentProject();
+  const project={id:makeId(),createdAt:Date.now(),updatedAt:Date.now(),data:{...starterData,title:""},assets:[]};
+  projects.push(project);
+  writeProjects();
+  setProject(project);
+  $("title").focus();
+  toast("New song created");
+}
+function openAudioDb(){
+  if(audioDbPromise)return audioDbPromise;
+  audioDbPromise=new Promise((resolve,reject)=>{
+    if(!("indexedDB" in window)){reject(new Error("IndexedDB is not available"));return}
+    const request=indexedDB.open(AUDIO_DB_NAME,1);
+    request.onupgradeneeded=()=>{
+      const db=request.result;
+      if(!db.objectStoreNames.contains(AUDIO_STORE))db.createObjectStore(AUDIO_STORE,{keyPath:"key"});
+    };
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||new Error("Could not open local audio storage"));
+  });
+  return audioDbPromise;
+}
+async function audioDbRequest(mode,method,value){
+  const db=await openAudioDb();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(AUDIO_STORE,mode);
+    const store=tx.objectStore(AUDIO_STORE);
+    const request=method==="get"?store.get(value):method==="delete"?store.delete(value):store.put(value);
+    let result;
+    request.onsuccess=()=>{result=request.result};
+    request.onerror=()=>reject(request.error||new Error("Audio storage operation failed"));
+    tx.oncomplete=()=>resolve(result);
+    tx.onerror=()=>reject(tx.error||new Error("Audio storage transaction failed"));
+    tx.onabort=()=>reject(tx.error||new Error("Audio storage transaction was cancelled"));
+  });
+}
+const formatBytes=bytes=>bytes<1024*1024?(bytes/1024).toFixed(0)+" KB":(bytes/1024/1024).toFixed(1)+" MB";
+const formatDuration=seconds=>Number.isFinite(seconds)?Math.floor(seconds/60)+":"+String(Math.floor(seconds%60)).padStart(2,"0"):"duration unknown";
+
+async function renderAudioReferences(){
+  const token=++audioRenderToken;
+  clearAudioUrls();
+  const host=$("audio-list");
+  host.replaceChildren();
+  const assets=currentProject&&Array.isArray(currentProject.assets)?currentProject.assets:[];
+  $("audio-total").textContent=assets.length+" file"+(assets.length===1?"":"s");
+  if(!assets.length){
+    const empty=document.createElement("p");empty.className="audio-empty";empty.textContent="No reference audio attached to this song yet.";host.append(empty);return;
+  }
+  for(const asset of assets){
+    const row=document.createElement("div");row.className="audio-item";
+    const info=document.createElement("div");info.className="audio-info";
+    const name=document.createElement("strong");name.textContent=asset.name;
+    const meta=document.createElement("span");meta.textContent=formatBytes(asset.size)+(asset.duration?" · "+formatDuration(asset.duration):"");
+    info.append(name,meta);
+    const remove=document.createElement("button");remove.type="button";remove.className="audio-remove";remove.textContent="Remove";remove.setAttribute("aria-label","Remove "+asset.name);
+    const player=document.createElement("audio");player.controls=true;player.preload="metadata";player.setAttribute("aria-label","Play "+asset.name);
+    row.append(info,remove,player);host.append(row);
+    remove.addEventListener("click",async()=>{
+      try{
+        await audioDbRequest("readwrite","delete",asset.key);
+        currentProject.assets=currentProject.assets.filter(item=>item.id!==asset.id);
+        saveCurrentProject();renderAudioReferences();toast("Audio reference removed");
+      }catch(error){toast("Could not remove audio: "+error.message)}
+    });
+    try{
+      const saved=await audioDbRequest("readonly","get",asset.key);
+      if(token!==audioRenderToken||!host.contains(player))return;
+      if(!saved||!saved.blob){meta.textContent+=" · file missing";continue}
+      const url=URL.createObjectURL(saved.blob);
+      audioObjectUrls.set(asset.id,url);player.src=url;
+      player.addEventListener("loadedmetadata",()=>{
+        if(!Number.isFinite(player.duration))return;
+        meta.textContent=formatBytes(asset.size)+" · "+formatDuration(player.duration);
+        if(!asset.duration){asset.duration=player.duration;saveCurrentProject()}
+      },{once:true});
+    }catch(error){meta.textContent+=" · unavailable"}
+  }
+}
+async function addAudioFiles(fileList){
+  if(!currentProject){toast("Create a song before adding audio");return}
+  const files=[...fileList].filter(file=>file.type.startsWith("audio/")||/\.(mp3|wav|m4a|aac|flac|ogg|opus|aiff|aif)$/i.test(file.name));
+  if(!files.length){toast("Choose an audio file");return}
+  if((currentProject.assets||[]).length+files.length>12){toast("Keep up to 12 audio references per song");return}
+  try{
+    for(const file of files){
+      const id=makeId(),key=currentProject.id+":"+id;
+      const asset={id,key,name:file.name,type:file.type||"audio/*",size:file.size,addedAt:Date.now(),duration:null};
+      await audioDbRequest("readwrite","put",{key,blob:file,name:file.name,type:file.type||"audio/*"});
+      currentProject.assets=currentProject.assets||[];
+      currentProject.assets.push(asset);
+    }
+    saveCurrentProject();await renderAudioReferences();
+    toast(files.length+" audio reference"+(files.length===1?" added":"s added"));
+  }catch(error){toast("Audio could not be stored locally: "+error.message)}
+}
+
+$("project-select").addEventListener("change",()=>{
+  const next=projects.find(project=>project.id===$("project-select").value);
+  if(next&&next!==currentProject)setProject(next);
+});
+$("new-project").addEventListener("click",createProject);
+$("audio-files").addEventListener("change",event=>{
+  addAudioFiles(event.target.files);
+  event.target.value="";
+});
+const audioDrop=$("audio-drop");
+audioDrop.addEventListener("dragover",event=>{event.preventDefault();audioDrop.classList.add("drag-over")});
+audioDrop.addEventListener("dragleave",event=>{if(!audioDrop.contains(event.relatedTarget))audioDrop.classList.remove("drag-over")});
+audioDrop.addEventListener("drop",event=>{
+  event.preventDefault();audioDrop.classList.remove("drag-over");addAudioFiles(event.dataTransfer.files);
+});
+$("copy-open-suno").addEventListener("click",async()=>{
+  await copy(build(active),"Prompt copied — paste it into Suno",null);
+  window.open("https://suno.com/create","_blank","noopener,noreferrer");
+});
+
+/* Restore this browser's song library, or seed it from the original starter project. */
+projects=readProjects();
+if(!projects.length){
+  const first={id:makeId(),createdAt:Date.now(),updatedAt:Date.now(),data:starterData,assets:[]};
+  projects=[first];writeProjects();
+}
+projects.forEach(project=>{if(!Array.isArray(project.assets))project.assets=[]});
+const selectedProject=projects[0];
+setProject(selectedProject);
+addEventListener("pagehide",()=>{if(currentProject)saveCurrentProject()});
+addEventListener("pageshow",()=>{render();renderProjectPicker()});
 </script>
 </body></html>
