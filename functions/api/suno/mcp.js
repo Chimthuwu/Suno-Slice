@@ -8,11 +8,11 @@ const ALLOWED_METHODS = new Set([
   "ping"
 ]);
 const ALLOWED_TOOLS = new Set([
-  "account-usage",
-  "account-me",
-  "audio-create",
-  "audio-retrieve",
-  "audio-analysis"
+  "account-usage", "account_usage",
+  "account-me", "account_me",
+  "audio-create", "audio_create",
+  "audio-retrieve", "audio_retrieve",
+  "audio-analysis", "audio_analysis"
 ]);
 const MCP_PROTOCOL_VERSION = "2025-03-26";
 
