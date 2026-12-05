@@ -342,7 +342,7 @@ body{background:transparent}
 .ai-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ai-control{display:grid;gap:6px}
 .ai-control label{font-size:12px;color:var(--fg-muted);font-weight:650}
-.ai-control select,.ai-control textarea,.ai-result{width:100%;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--fg);padding:10px;font:13px/1.55 var(--font-body)}
+.ai-control input,.ai-control select,.ai-control textarea,.ai-result{width:100%;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--fg);padding:10px;font:13px/1.55 var(--font-body)}
 .ai-control textarea{min-height:108px;resize:vertical}
 .ai-result{min-height:190px;resize:vertical}
 .ai-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -1405,11 +1405,11 @@ async function sunoFetch(path,options={}){
   if(!response.ok)throw new Error(data.error||"Local Suno bridge error ("+response.status+")");
   return data;
 }
-$("suno-open").addEventListener("click",()=>{sunoDialog.showModal();sunoKey.value="";sunoConnected=false;$("suno-generate").disabled=true});
+$("suno-open").addEventListener("click",()=>{sunoDialog.showModal();sunoKey.value=sessionStorage.getItem(SUNO_KEY_SESSION)||"";sunoConnected=false;$("suno-generate").disabled=true});
 $("suno-close").addEventListener("click",()=>sunoDialog.close());
 sunoDialog.addEventListener("click",event=>{if(event.target===sunoDialog)sunoDialog.close()});
 $("suno-connect").addEventListener("click",async()=>{
-  const key=sunoKey.value.trim();
+  const key=sunoKey.value.trim()||sessionStorage.getItem(SUNO_KEY_SESSION)||"";
   if(!key){sunoStatus.textContent="Enter the local bridge API key.";return}
   $("suno-connect").disabled=true;sunoStatus.textContent="Checking local bridge and Suno account…";
   try{
