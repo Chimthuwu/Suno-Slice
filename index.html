@@ -1245,7 +1245,7 @@ async function audioDbRequest(mode,method,value){
 const formatBytes=bytes=>bytes<1024*1024?(bytes/1024).toFixed(0)+" KB":(bytes/1024/1024).toFixed(1)+" MB";
 const formatDuration=seconds=>Number.isFinite(seconds)?Math.floor(seconds/60)+":"+String(Math.floor(seconds%60)).padStart(2,"0"):"duration unknown";
 
-async async function renderAudioReferences(){
+async function renderAudioReferences(){
   const token=++audioRenderToken;
   clearAudioUrls();
   const host=$("audio-list");
