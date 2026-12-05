@@ -6,7 +6,7 @@ Do not claim you generated audio. Do not invent Suno controls or guarantee that 
 Return the requested creative output directly, without a preamble or markdown fences unless formatting is useful.`;
 
 export async function onRequestPost({ request, env }) {
-  const blocked = guardRequest(request, env);
+  const blocked = guardRequest(request);
   if (blocked) return blocked;
   if (!env.OPENROUTER_API_KEY) return json({ error: "OPENROUTER_API_KEY is not configured in Cloudflare Pages environment variables." }, 503);
 
@@ -17,6 +17,7 @@ export async function onRequestPost({ request, env }) {
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
   const context = typeof body.context === "string" ? body.context.slice(0, 18000) : "";
   if (!prompt || prompt.length > 5000) return json({ error: "Enter a request between 1 and 5,000 characters." }, 400);
+  if (Number(request.headers.get("Content-Length") || 0) > 65_536) return json({ error: "Request is too large." }, 413);
 
   // Hard gate: only catalogue-verified, zero-priced OpenRouter :free variants are accepted.
   if (!model.endsWith(":free")) return json({ error: "Blocked: Suno Slice only permits explicitly free OpenRouter model IDs ending in :free." }, 403);
