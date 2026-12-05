@@ -1533,8 +1533,8 @@ function takeSunoCloudFlow(state){
   try{raw=localStorage.getItem(key);if(raw)localStorage.removeItem(key)}catch{}
   try{
     const fallback=sessionStorage.getItem(SUNO_CLOUD_FLOW_KEY);
-    if(!raw&&fallback&&JSON.parse(fallback)?.state===state)raw=fallback;
-    sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);
+    if(raw)sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);
+    else if(fallback&&JSON.parse(fallback)?.state===state){raw=fallback;sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY)}
   }catch{}
   if(!raw)return null;
   try{
