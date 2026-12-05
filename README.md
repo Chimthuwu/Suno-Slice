@@ -1,5 +1,13 @@
 # Suno Slice — Section Studio
 
+<div align="center">
+
+### [▶ Open the live app](https://suno-slice.pages.dev/)
+
+<img src="docs/screenshots/studio.png" alt="Suno Slice section studio" width="900">
+
+</div>
+
 A tiny, browser-only prompt planner for building a song in three focused generations:
 
 1. **Opening / establish** — establish the sonic identity and hook.
