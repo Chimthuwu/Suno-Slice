@@ -328,6 +328,8 @@ body{background:transparent}
 .field input[type="range"]{height:20px;padding:0;accent-color:var(--accent);cursor:pointer}
 @media(max-width:760px){.section-order{margin-top:8px}.section-order button{padding:6px 8px}.output-tabs{margin:8px 8px 0}}
 
+.stage .disc-area{margin-top:148px}
+@media(max-width:1180px){.stage .disc-area{margin-top:140px}}
 </style>
 </head>
 <body data-slice="0">
@@ -425,12 +427,12 @@ body{background:transparent}
       </div>
     </section>
 
-    <aside class="panel preview" id="preview" aria-label="Live prompt">
+    <aside class="panel preview" id="preview" aria-label="Suno output">
       <div class="panel-head"><h2>Suno output</h2><span class="pill" id="count"></span><canvas id="scope" aria-hidden="true"></canvas></div>
       <div class="output-tabs" id="output-tabs" role="group" aria-label="Suno output type"><button type="button" data-output="lyrics" aria-pressed="true">Lyrics</button><button type="button" data-output="styles" aria-pressed="false">Styles</button><button type="button" data-output="exclude" aria-pressed="false">Exclude</button></div>
       <div class="prompt" id="prompt" role="region" aria-label="Prompt text" tabindex="0"></div>
       <div class="prompt-foot">
-        <button type="button" class="btn primary" id="copy" data-copy><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span>Copy output</span></button>
+        <button type="button" class="btn primary" id="copy" data-copy aria-label="Copy selected Suno output"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span>Copy output</span></button>
         <button type="button" class="btn" id="copy-open-suno">Copy &amp; open Suno ↗</button>
         <p>Prompts are built locally · Ctrl/⌘ + Enter</p>
       </div>
