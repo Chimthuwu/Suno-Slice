@@ -1351,6 +1351,7 @@ async function loadAiModels(){
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||"Could not load free models");
     aiModels=Array.isArray(data.models)?data.models:[];
+    if(access)sessionStorage.setItem(AI_ACCESS_SESSION,access);
     aiModel.replaceChildren(...aiModels.map(model=>new Option(model.name+" · FREE",model.id)));
     if(!aiModels.length)aiModel.add(new Option("No free models currently available",""));
     aiStatus.textContent=aiModels.length+" verified zero-cost models available. Free-tier provider limits apply.";
@@ -1361,6 +1362,7 @@ async function loadAiModels(){
   }
 }
 $("ai-open").addEventListener("click",()=>{aiDialog.showModal();aiAccess.value=sessionStorage.getItem(AI_ACCESS_SESSION)||"";if(!aiModels.length)loadAiModels()});
+aiAccess.addEventListener("change",()=>loadAiModels());
 $("ai-close").addEventListener("click",()=>aiDialog.close());
 aiDialog.addEventListener("click",event=>{if(event.target===aiDialog)aiDialog.close()});
 $("ai-generate").addEventListener("click",async()=>{
@@ -1432,6 +1434,7 @@ $("suno-connect").addEventListener("click",async()=>{
 $("suno-generate").addEventListener("click",async()=>{
   if(!sunoConnected||!sunoModel.value)return;
   const lyrics=lyricsText(),style=stylesText(),exclude=excludeText();
+  if(lyrics.length>5000||style.length>1000||exclude.length>1000){sunoStatus.textContent="Suno limits: lyrics 5,000 characters, Styles 1,000, Exclude 1,000. Shorten the relevant field before generating.";return}
   if(!lyrics.trim()&&!style.trim()){sunoStatus.textContent="Add lyrics or a musical description before generating.";return}
   const credits=sunoCredits.textContent||"your Suno balance";
   if(!window.confirm("Generate this song using "+sunoModel.value+"?\n\nThis uses "+credits+". Suno may create multiple clips per request. This cannot be undone."))return;
