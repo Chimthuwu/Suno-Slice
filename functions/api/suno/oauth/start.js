@@ -14,18 +14,19 @@ export async function onRequestPost({ request }) {
       clientId = new URL("/oauth/client-metadata.json", origin).toString();
       registrationMode = "client-id-metadata";
     } else {
+      const registrationBody = {
+        client_name: "Suno Slice",
+        client_uri: "https://suno-slice.pages.dev/",
+        redirect_uris: [redirectUri],
+        grant_types: ["authorization_code", "refresh_token"],
+        response_types: ["code"],
+        token_endpoint_auth_method: "none"
+      };
+      if (oauth.scopes.length) registrationBody.scope = oauth.scopes.join(" ");
       const registration = await fetch(oauth.registrationEndpoint, {
         method: "POST",
         headers: { "content-type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          client_name: "Suno Slice",
-          client_uri: "https://suno-slice.pages.dev/",
-          redirect_uris: [redirectUri],
-          grant_types: ["authorization_code", "refresh_token"],
-          response_types: ["code"],
-          token_endpoint_auth_method: "none",
-          scope: oauth.scopes.join(" ")
-        })
+        body: JSON.stringify(registrationBody)
       });
       const client = await registration.json().catch(() => ({}));
       if (!registration.ok || typeof client.client_id !== "string") {
