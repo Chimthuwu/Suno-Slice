@@ -8,11 +8,13 @@ const ALLOWED_ORIGINS = new Set([
   "http://localhost:3000",
   "http://127.0.0.1:3000"
 ]);
+const isAllowedOrigin = origin => ALLOWED_ORIGINS.has(origin) ||
+  /^https:\/\/[a-z0-9-]+\.suno-slice\.pages\.dev$/.test(origin);
 const ALLOWED_PATH = /^\/(health|api\/(tools|usage|models|songs(?:\/wait)?|library(?:\/liked)?|songs\/[A-Za-z0-9_-]+))$/;
 
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin || "";
-  if (origin && !ALLOWED_ORIGINS.has(origin)) {
+  if (origin && !isAllowedOrigin(origin)) {
     res.writeHead(403, { "content-type": "application/json" });
     res.end(JSON.stringify({ error: "Origin not allowed" }));
     return;
