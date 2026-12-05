@@ -1520,7 +1520,6 @@ function saveSunoCloudFlow(flow){
       }catch{localStorage.removeItem(existingKey)}
     }
     localStorage.setItem(key,payload);
-    try{sessionStorage.setItem(SUNO_CLOUD_FLOW_KEY,payload)}catch{}
     return true;
   }catch{
     try{sessionStorage.setItem(SUNO_CLOUD_FLOW_KEY,payload)}catch{}
