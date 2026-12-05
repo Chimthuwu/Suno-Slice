@@ -14,8 +14,9 @@ function json(data, status = 200, headers = {}) {
 
 function allowedOrigin(request) {
   const origin = request.headers.get("Origin");
-  if (!origin) return true;
+  if (!origin) return request.method === "GET";
   return origin === "https://suno-slice.pages.dev" ||
+    /^https:\/\/[a-z0-9-]+\.suno-slice\.pages\.dev$/.test(origin) ||
     /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
 }
 
@@ -52,17 +53,7 @@ export async function getFreeModels(env) {
   return cachedModels;
 }
 
-function secureEqual(a, b) {
-  if (a.length !== b.length || !a.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
-export function guardRequest(request, env) {
-  if (!env.AI_ACCESS_CODE) return json({ error: "AI_ACCESS_CODE is not configured. Set a private access code in Cloudflare Pages secrets." }, 503);
-  const supplied = request.headers.get("X-App-Access-Code") || "";
-  if (!secureEqual(supplied, env.AI_ACCESS_CODE)) return json({ error: "Enter the private Suno Slice AI access code." }, 401);
+export function guardRequest(request) {
   if (!allowedOrigin(request)) return json({ error: "Origin not allowed" }, 403);
   if (!rateAllowed(request)) return json({ error: "Rate limit reached. Wait one minute and try again." }, 429);
   return null;
