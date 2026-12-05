@@ -201,6 +201,7 @@ body[data-slice="2"] .thumb{transform:translateX(200%)}
 }
 @media(max-width:760px){
   .app{gap:8px;padding:8px 8px 88px}
+  .switch button{font-size:var(--text-xs);padding:8px 4px}
   .topbar{flex-wrap:wrap;gap:8px;padding:12px}
   .song{flex-basis:100%;order:3;border-left:0;padding:0}
   .song input{background:var(--surface-2)}
@@ -1141,8 +1142,8 @@ audioDrop.addEventListener("drop",event=>{
   event.preventDefault();audioDrop.classList.remove("drag-over");addAudioFiles(event.dataTransfer.files);
 });
 $("copy-open-suno").addEventListener("click",async()=>{
-  await copy(build(active),"Prompt copied — paste it into Suno",null);
   window.open("https://suno.com/create","_blank","noopener,noreferrer");
+  await copy(build(active),"Prompt copied — paste it into Suno",null);
 });
 
 /* Restore this browser's song library, or seed it from the original starter project. */
