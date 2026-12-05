@@ -1461,15 +1461,14 @@ async function runInlineAiWrite(button){
     const section=sections.find(item=>target.id.startsWith(item.key));
     const sectionIndex=section?sections.indexOf(section):-1;
     const label=target.closest(".field")?.querySelector("label")?.textContent?.trim()||target.id;
-    const current=target.value.trim()||"(empty — create a value)";
+    const originalValue=target.value;
+    const current=originalValue.trim()||"(empty — create a value)";
     const prompt=[
       "Write directly into one Suno Slice field. Do not ask questions.",
       "FIELD: "+label,
       section?"SONG SECTION: "+section.label+" ("+(sectionIndex+1)+" of "+sections.length+")":"",
-      "CURRENT FIELD CONTENT:
-"+current,
-      "INSTRUCTION:
-"+spec.instruction,
+      "CURRENT FIELD CONTENT:\n"+current,
+      "INSTRUCTION:\n"+spec.instruction,
       "Return only the replacement value for this field. No heading, markdown fence, preamble or explanation."
     ].filter(Boolean).join("\n\n");
     const focusedContext=section?"\n\nFOCUSED SECTION NOTES:\n"+build(sectionIndex):"";
@@ -1479,6 +1478,7 @@ async function runInlineAiWrite(button){
     if(!response.ok)throw new Error(data.error||"AI request failed");
     const result=String(data.text||"").trim();
     if(!result)throw new Error("The selected free model returned an empty field.");
+    if(target.value!==originalValue)throw new Error("This field changed while AI was writing. Your newer edit was kept; run AI again to update it.");
     target.value=result;edited();target.focus();
     toast(label+" updated with "+(data.model||"the selected free model"));
   }catch(error){toast("AI field write failed: "+error.message)}
