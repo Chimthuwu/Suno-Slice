@@ -310,6 +310,24 @@ body{background:transparent}
 @media(max-width:1180px){.view>.field:focus-within{padding-bottom:32px}}
 .still .field{transform:none}
 .still .prompt mark{background:transparent;color:inherit}
+
+/* Suno's three separate generation fields */
+.output-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:10px 12px 0;padding:4px;border:1px solid var(--border);border-radius:var(--pill);background:color-mix(in srgb,var(--bg) 75%,transparent)}
+.output-tabs button{min-width:0;border:0;border-radius:var(--pill);padding:8px 6px;background:transparent;color:var(--fg-subtle);font-size:var(--text-xs);font-weight:700;transition:background var(--dur-fast) var(--ease-ui),color var(--dur-fast) var(--ease-ui)}
+.output-tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.section-order{display:flex;gap:6px;margin-top:12px;pointer-events:auto}
+.section-order button{border:1px solid var(--border-strong);border-radius:8px;padding:5px 9px;background:var(--surface);color:var(--fg-muted);font-size:11px;font-weight:650}
+.section-order button:hover:not(:disabled){border-color:var(--accent);color:var(--fg)}
+.section-order button:disabled{opacity:.3;cursor:not-allowed}
+.field select{width:100%;border:0;background:transparent;color:var(--fg);font:inherit;font-size:var(--text-sm);outline:0}
+.field select option{background:var(--surface);color:var(--fg)}
+.field-help{font-size:11px;line-height:1.4;color:var(--fg-subtle)}
+.slider-field{padding-bottom:16px}
+.slider-field label{justify-content:space-between}
+.slider-field output{margin-left:auto;color:var(--accent);font-size:var(--text-xs);font-variant-numeric:tabular-nums}
+.field input[type="range"]{height:20px;padding:0;accent-color:var(--accent);cursor:pointer}
+@media(max-width:760px){.section-order{margin-top:8px}.section-order button{padding:6px 8px}.output-tabs{margin:8px 8px 0}}
+
 </style>
 </head>
 <body data-slice="0">
@@ -327,7 +345,7 @@ body{background:transparent}
     <div class="top-actions">
       <a class="btn suno-guide" href="https://suno.com/mcp" target="_blank" rel="noopener noreferrer" title="Open Suno's official MCP connection guide"><span>Suno MCP ↗</span></a>
       <button type="button" class="btn" id="motion" aria-pressed="true" aria-label="Motion"><i class="dot" aria-hidden="true"></i><span>Motion</span></button>
-      <button type="button" class="btn" id="all" aria-label="Copy all 3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span>Copy all 3</span></button>
+      <button type="button" class="btn" id="all" aria-label="Copy all Suno outputs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span>Copy all outputs</span></button>
       <button type="button" class="btn" id="download" aria-label="Export .txt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span>Export .txt</span></button>
     </div>
   </header>
@@ -335,7 +353,7 @@ body{background:transparent}
   <main class="main">
     <h1 class="sr-only">Suno Slice song prompt builder</h1>
     <section class="panel stage" aria-label="Song slices">
-      <div class="stage-label" id="stage-label"><h2 id="stage-name">Opening</h2><p id="stage-job">Establish the world</p></div>
+      <div class="stage-label" id="stage-label"><h2 id="stage-name">Opening</h2><p id="stage-job">Establish the world</p><div class="section-order"><button type="button" id="move-up" aria-label="Move this section earlier">↑ Earlier</button><button type="button" id="move-down" aria-label="Move this section later">↓ Later</button></div></div><input id="section-order" type="hidden" value="s1,s2,s3">
       <div class="disc-area">
         <div class="disc" id="disc" aria-hidden="true" title="Drag to spin · click a slice"><canvas id="gl"></canvas><div class="hub"><div><b id="hub-num">01</b><span>of 03</span></div></div></div>
       </div>
@@ -355,6 +373,7 @@ body{background:transparent}
       </div>
       <div class="scroll" id="scroll">
         <div class="view slice" id="panel-0" role="tabpanel" aria-labelledby="tab-0">
+          <div class="field"><label for="s1tag">Suno section tag</label><input id="s1tag" value="[Intro]" placeholder="[Verse], [Chorus], [Bridge]…"></div>
           <div class="field"><label for="s1purpose">Section job</label><textarea id="s1purpose">Establish the groove, mood and main musical identity</textarea></div>
           <div class="field"><label for="s1arr">Arrangement &amp; energy</label><textarea id="s1arr">Start with a distinctive instrumental hook. Bring in the groove gradually, then introduce the lead vocal. Keep the arrangement spacious and memorable.</textarea></div>
           <div class="chips" data-for="s1arr" data-add="filtered intro|riser into the verse|vocal-only first line"></div>
@@ -362,6 +381,7 @@ body{background:transparent}
           <div class="field"><label for="s1moment">Signature moment</label><textarea id="s1moment" placeholder="e.g. A two-bar synth motif answers the vocal"></textarea></div>
         </div>
         <div class="view slice" id="panel-1" role="tabpanel" aria-labelledby="tab-1" hidden>
+          <div class="field"><label for="s2tag">Suno section tag</label><input id="s2tag" value="[Verse]" placeholder="[Verse], [Chorus], [Bridge]…"></div>
           <div class="field"><label for="s2purpose">Section job</label><textarea id="s2purpose">Add movement, contrast and emotional lift without changing genre</textarea></div>
           <div class="field"><label for="s2arr">Arrangement &amp; energy</label><textarea id="s2arr">Develop the existing groove with a new counter-melody and richer percussion. Increase harmonic tension and vocal intensity. Add layers in stages; avoid an abrupt style reset.</textarea></div>
           <div class="chips" data-for="s2arr" data-add="half-time switch|pre-chorus build|call-and-response vocals"></div>
@@ -369,6 +389,7 @@ body{background:transparent}
           <div class="field"><label for="s2moment">Signature moment</label><textarea id="s2moment" placeholder="e.g. Brief drum drop before the next refrain"></textarea></div>
         </div>
         <div class="view slice" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+          <div class="field"><label for="s3tag">Suno section tag</label><input id="s3tag" value="[Chorus]" placeholder="[Verse], [Chorus], [Bridge]…"></div>
           <div class="field"><label for="s3purpose">Section job</label><textarea id="s3purpose">Deliver the emotional peak, then resolve the song naturally</textarea></div>
           <div class="field"><label for="s3arr">Arrangement &amp; energy</label><textarea id="s3arr">Bring back the main hook with the fullest version of the arrangement. Reach a clear emotional peak, then strip elements away for a deliberate outro. End cleanly; do not introduce a new genre or unrelated section.</textarea></div>
           <div class="chips" data-for="s3arr" data-add="key change|stacked final chorus|stripped-back outro"></div>
@@ -376,13 +397,18 @@ body{background:transparent}
           <div class="field"><label for="s3moment">Signature moment</label><textarea id="s3moment" placeholder="e.g. Final vocal line hangs over the motif"></textarea></div>
         </div>
         <div class="view" id="sound" hidden>
-          <div class="field"><label for="style">Core sound / style</label><textarea id="style" placeholder="Genre, era, instruments, production…">Melodic electronic pop, warm analogue synths, punchy live-feeling drums, atmospheric textures</textarea></div>
+          <div class="field"><label for="model">Suno model</label><select id="model"><option value="v6">v6 · Precise / balanced</option><option value="v6-wild">v6-wild · Experimental</option><option value="v6-mini">v6-mini · Fast</option><option value="custom">Custom model</option></select><p class="field-help" id="model-note">v6 is the balanced, reliable starting point.</p></div>
+          <div class="field slider-field"><label for="weirdness">Weirdness <output id="weirdness-value">50%</output></label><input id="weirdness" type="range" min="0" max="100" value="50"><p class="field-help">Lower stays safer; higher pushes toward unexpected results.</p></div>
+          <div class="field slider-field"><label for="style-influence">Style Influence <output id="style-influence-value">75%</output></label><input id="style-influence" type="range" min="0" max="100" value="75"><p class="field-help">How closely the generation should follow your Styles prompt.</p></div>
+          <div class="field slider-field"><label for="variety">Variety <output id="variety-value">0%</output></label><input id="variety" type="range" min="0" max="100" value="0"><p class="field-help">Set to 0 when you want the strongest consistency with your style tags.</p></div>
+          <div class="field slider-field"><label for="audio-influence">Audio Influence <output id="audio-influence-value">49%</output></label><input id="audio-influence" type="range" min="0" max="100" value="49"><p class="field-help">Only relevant when you upload audio in Suno. Set it there manually.</p></div>
+          <div class="field"><label for="style">Styles</label><textarea id="style" placeholder="Genre, era, instruments, production…">Melodic electronic pop, warm analogue synths, punchy live-feeling drums, atmospheric textures</textarea></div>
           <div class="chips" data-for="style" data-add="synthwave|lo-fi|drum and bass|indie rock|orchestral"></div>
           <div class="field"><label for="voice">Vocal identity</label><input id="voice" placeholder="e.g. Intimate low male vocal"></div>
           <div class="chips" data-for="voice" data-add="breathy female lead|low male vocal|stacked harmonies"></div>
           <div class="field"><label for="bpm">Tempo / key</label><input id="bpm" placeholder="e.g. 118 BPM, F# minor"></div>
           <div class="field"><label for="anchors">Keep consistent</label><textarea id="anchors" placeholder="Recurring instruments, vocal tone, mix…">Close, expressive vocal; wide but uncluttered synth layers; rounded bass; crisp drums</textarea></div>
-          <div class="field"><label for="avoid">Avoid</label><textarea id="avoid" placeholder="Sounds or habits to leave out…">Generic EDM drop, overcompressed mix, random genre switches, vocal chops</textarea></div>
+          <div class="field"><label for="avoid">Exclude styles</label><textarea id="avoid" placeholder="Genres, instruments, vocals or sounds to avoid…">Generic EDM drop, overcompressed mix, random genre switches, vocal chops</textarea></div>
           <div class="field"><label for="continuity">Continuity across slices</label><textarea id="continuity" placeholder="What should carry over from one section to the next?">Keep the same vocalist, harmonic world and central melodic motif. Make each section feel like the next chapter of one track.</textarea></div>
         </div>
         <div class="view" id="references" hidden>
@@ -400,17 +426,18 @@ body{background:transparent}
     </section>
 
     <aside class="panel preview" id="preview" aria-label="Live prompt">
-      <div class="panel-head"><h2>Live prompt</h2><span class="pill" id="count"></span><canvas id="scope" aria-hidden="true"></canvas></div>
+      <div class="panel-head"><h2>Suno output</h2><span class="pill" id="count"></span><canvas id="scope" aria-hidden="true"></canvas></div>
+      <div class="output-tabs" id="output-tabs" role="group" aria-label="Suno output type"><button type="button" data-output="lyrics" aria-pressed="true">Lyrics</button><button type="button" data-output="styles" aria-pressed="false">Styles</button><button type="button" data-output="exclude" aria-pressed="false">Exclude</button></div>
       <div class="prompt" id="prompt" role="region" aria-label="Prompt text" tabindex="0"></div>
       <div class="prompt-foot">
-        <button type="button" class="btn primary" id="copy" data-copy><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span>Copy slice 01</span></button>
+        <button type="button" class="btn primary" id="copy" data-copy><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span>Copy output</span></button>
         <button type="button" class="btn" id="copy-open-suno">Copy &amp; open Suno ↗</button>
         <p>Prompts are built locally · Ctrl/⌘ + Enter</p>
       </div>
     </aside>
   </main>
 </div>
-<nav class="dock" aria-label="Prompt actions"><button type="button" class="btn primary" id="dock-copy" data-copy><span>Copy slice 01</span></button><a class="btn" href="#preview">View prompt</a></nav>
+<nav class="dock" aria-label="Prompt actions"><button type="button" class="btn primary" id="dock-copy" data-copy><span>Copy output</span></button><a class="btn" href="#preview">View prompt</a></nav>
 <div class="toast" id="toast" role="status"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -421,7 +448,7 @@ const sections=[
 ];
 const tabs=[...document.querySelectorAll(".tab")];
 const slices=[...document.querySelectorAll(".slice")];
-const fields=[...document.querySelectorAll('input:not([type="file"]),textarea')];
+const fields=[...document.querySelectorAll('input:not([type="file"]),textarea'),$("model")];
 /* Motion is on at every load. The Motion button switches it off for the current page only. */
 let motionOn=true;
 const calm={get matches(){return !motionOn}};
@@ -430,12 +457,13 @@ function showMotion(){
   $("motion").setAttribute("aria-pressed",String(motionOn));
 }
 showMotion();
-let active=0,view="slice",dirty=false,toastTimer;
+let active=0,view="slice",dirty=false,toastTimer,outputMode="lyrics";
+const baseSections=[...sections],baseTabs=[...tabs],baseSlices=[...slices];
 
 const val=id=>$(id).value.trim();
 const line=(label,id)=>val(id)&&label+val(id);
 
-/* Each block is [heading, body]. Apart from the song line, blocks with an empty body are dropped. */
+/* Keep slice notes editable, then compile them into Suno's three distinct fields. */
 function blocks(i){
   const s=sections[i],k=s.key;
   const identity=[val("style"),line("Vocal: ","voice"),line("Tempo/key: ","bpm"),line("Keep consistent: ","anchors")].filter(Boolean).join("\n");
@@ -447,14 +475,49 @@ function blocks(i){
     ["LYRICS / VOCAL DIRECTION",val(k+"lyrics")],
     ["SIGNATURE MOMENT",val(k+"moment")],
     ["CONTINUITY",val("continuity")],
-    ["AVOID",val("avoid")],
-    ["","Make this feel like one intentional section of the same song. Prioritize a distinctive musical identity, clear arrangement development and a natural musical phrase ending. Do not pad the section with repetitive filler or introduce unrelated stylistic ideas."]
+    ["AVOID",val("avoid")]
   ].filter(([,body],n)=>n===0||body);
 }
-/* The identity block sits directly under the song line; every other block gets a blank line. */
-const gap=heading=>heading==="CORE SONIC IDENTITY"?"\n":"\n\n";
-const build=i=>blocks(i).map(([heading,body],n)=>(n?gap(heading):"")+[heading,body].filter(Boolean).join("\n")).join("");
-const pack=()=>sections.map((s,i)=>"========== SLICE "+(i+1)+" / "+s.name+" ==========\n\n"+build(i)).join("\n\n\n");
+const defaultTags={"s1":"[Intro]","s2":"[Verse]","s3":"[Chorus]"};
+function lyricsText(){
+  return sections.map(s=>{
+    const tag=val(s.key+"tag")||defaultTags[s.key]||"[Section]";
+    return [tag,val(s.key+"lyrics")].filter(Boolean).join("\n");
+  }).filter(Boolean).join("\n\n");
+}
+function stylesText(){
+  const arc=sections.map(s=>{
+    const notes=[line("Purpose: ",s.key+"purpose"),line("Arrangement: ",s.key+"arr"),line("Signature moment: ",s.key+"moment")].filter(Boolean);
+    return notes.length?s.label+": "+notes.join("; "):"";
+  }).filter(Boolean).join(" | ");
+  return [val("style"),line("Lead vocal: ","voice"),line("Tempo / key: ","bpm"),line("Production anchors: ","anchors"),arc,line("Continuity: ","continuity")].filter(Boolean).join(", ");
+}
+function excludeText(){return val("avoid")}
+function outputBlocks(){
+  if(outputMode==="lyrics")return sections.map(s=>[(s.label+" · "+(val(s.key+"tag")||defaultTags[s.key]||"[Section]")),val(s.key+"lyrics")]);
+  if(outputMode==="styles")return [["STYLES",stylesText()||"Describe the genre, sound and production in Shared sound."]];
+  return [["EXCLUDE STYLES",excludeText()||"No exclusions added."]];
+}
+const build=i=>blocks(i).map(([heading,body],n)=>(n?(heading==="CORE SONIC IDENTITY"?"\n":"\n\n"):"")+[heading,body].filter(Boolean).join("\n")).join("");
+const buildOutput=()=>outputMode==="lyrics"?lyricsText():outputMode==="styles"?stylesText():excludeText();
+const settingsText=()=>[
+  "Model: "+($("model").selectedOptions[0]?.textContent||"v6"),
+  "Weirdness: "+val("weirdness")+"%",
+  "Style Influence: "+val("style-influence")+"%",
+  "Variety: "+val("variety")+"%",
+  "Audio Influence: "+val("audio-influence")+"%"
+].join("\n");
+const pack=()=>[
+  "SUNO SLICE — GENERATION SHEET",
+  "Song: "+(val("title")||"Untitled"),
+  settingsText(),
+  "LYRICS",
+  lyricsText(),
+  "STYLES",
+  stylesText(),
+  "EXCLUDE STYLES",
+  excludeText()
+].join("\n\n");
 
 /* Energy arc of each slice, shared by the disc and the timeline. Mirrored in the shader. */
 const arcs=[t=>.16+.6*t*t,t=>.42+.45*t,t=>t<.62?.7+.48*t:1-(t-.62)*2.2];
@@ -715,9 +778,12 @@ void main(){
   }
   function flash(el,name){el.classList.remove(name);void el.offsetWidth;el.classList.add(name)}
   const blockFor=id=>{
-    const key=id==="title"?"song":/^(style|voice|bpm|anchors)$/.test(id)?"CORE SONIC IDENTITY":/purpose$/.test(id)?"THIS GENERATION'S JOB":/arr$/.test(id)?"ARRANGEMENT & ENERGY":/lyrics$/.test(id)?"LYRICS / VOCAL DIRECTION":/moment$/.test(id)?"SIGNATURE MOMENT":id==="continuity"?"CONTINUITY":"AVOID";
-    return [...$("prompt").children].find(el=>el.dataset.key===key);
+    const sectionIndex=sections.findIndex(section=>id===section.key+"tag"||id===section.key+"lyrics");
+    const index=outputMode==="lyrics"&&sectionIndex>=0?sectionIndex:0;
+    const key=outputMode+"-"+index;
+    return [...$("prompt").querySelectorAll(".block")].find(el=>el.dataset.key===key);
   };
+
   function send(field,force){
     const now=performance.now();
     if(!force&&now-lastComet<110)return;
@@ -843,8 +909,8 @@ function paintPrompt(swap){
   const prompt=$("prompt");
   const old=new Map([...prompt.querySelectorAll(".block")].map(el=>[el.dataset.key,el]));
   const nodes=[];
-  blocks(active).forEach(([heading,body],n)=>{
-    const key=n===0?"song":heading||"outro";
+  outputBlocks().forEach(([heading,body],n)=>{
+    const key=outputMode+"-"+n;
     let block=swap?null:old.get(key);
     const fresh=!block;
     if(fresh){
@@ -870,9 +936,15 @@ function paintPrompt(swap){
 }
 function render(swap){
   paintPrompt(swap===true);
-  rollCount(build(active).length);
+  rollCount(buildOutput().length);
   fields.forEach(f=>{const card=f.closest(".field");if(card)card.style.setProperty("--fill",Math.min(1,f.value.length/140).toFixed(2))});
-  document.querySelectorAll("[data-copy] span").forEach(b=>b.textContent="Copy slice 0"+(active+1));
+  const copyLabel=outputMode==="lyrics"?"Copy lyrics":outputMode==="styles"?"Copy Styles":"Copy Exclude";
+  document.querySelectorAll("[data-copy] span").forEach(b=>b.textContent=copyLabel);
+  $("output-tabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.output===outputMode)));
+  ["weirdness","style-influence","variety","audio-influence"].forEach(id=>$(id+"-value").textContent=$(id).value+"%");
+  const modelNotes={"v6":"Balanced, precise and reliable for a polished result.","v6-wild":"More experimental and unpredictable. Variety at 0 keeps the Styles input steadier.","v6-mini":"Faster, lighter generations; available on all plans.","custom":"Uses the custom model selected in your Suno account."};
+  $("model-note").textContent=modelNotes[$("model").value]||modelNotes.v6;
+  updateMoveButtons();
   tabs.forEach((t,i)=>{
     const text=build(i),seed=hash(text);
     t.setAttribute("aria-selected",String(i===active));
@@ -922,14 +994,14 @@ async function copy(text,done,button){
   if(ok){disc.pulse();life.copied(button);if(button){button.classList.remove("done");void button.offsetWidth;button.classList.add("done")}}
   return ok;
 }
-const copyCurrent=button=>copy(build(active),sections[active].label+" prompt copied",button);
+const copyCurrent=button=>copy(buildOutput(),(outputMode==="lyrics"?"Lyrics":outputMode==="styles"?"Styles":"Exclude styles")+" copied",button);
 function filename(){
   const slug=val("title").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,"-").slice(0,80).replace(/^-+|-+$/g,"");
   return (slug||"suno-slices")+".txt";
 }
 function edited(){dirty=true;render();saveCurrentProject()}
 
-fields.forEach(el=>el.addEventListener("input",()=>{edited();life.typed(el)}));
+fields.forEach(el=>{const onEdit=()=>{edited();life.typed(el)};el.addEventListener("input",onEdit);el.addEventListener("change",onEdit)});
 document.querySelectorAll(".chips").forEach(group=>group.dataset.add.split("|").forEach(word=>{
   const chip=document.createElement("button");chip.type="button";chip.className="chip";chip.textContent=word;
   chip.addEventListener("click",()=>{
@@ -941,6 +1013,8 @@ document.querySelectorAll(".chips").forEach(group=>group.dataset.add.split("|").
   group.append(chip);
 }));
 $("switch").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+$("output-tabs").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{outputMode=b.dataset.output;$("prompt").scrollTop=0;render(true)}));
+document.addEventListener("click",event=>{const button=event.target.closest("#move-up,#move-down");if(button)moveSection(button.id==="move-up"?-1:1)});
 tabs.forEach((t,i)=>{
   t.addEventListener("click",()=>select(i));
   t.addEventListener("keydown",e=>{
@@ -950,7 +1024,7 @@ tabs.forEach((t,i)=>{
   });
 });
 document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>copyCurrent(b)));
-$("all").addEventListener("click",async()=>{if(await copy(pack(),"All 3 prompts copied",$("all")))dirty=false});
+$("all").addEventListener("click",async()=>{if(await copy(pack(),"All Suno outputs copied",$("all")))dirty=false});
 $("download").addEventListener("click",()=>{
   const url=URL.createObjectURL(new Blob([pack()],{type:"text/plain;charset=utf-8"}));
   const a=document.createElement("a");a.href=url;a.download=filename();
@@ -1015,11 +1089,44 @@ function clearAudioUrls(){
   for(const url of audioObjectUrls.values())URL.revokeObjectURL(url);
   audioObjectUrls.clear();
 }
+function updateMoveButtons(){
+  const up=$("move-up"),down=$("move-down");
+  if(up)up.disabled=active<=0;
+  if(down)down.disabled=active>=sections.length-1;
+}
+function applySectionOrder(raw){
+  const keys=String(raw||"s1,s2,s3").split(",");
+  const ordered=keys.map(key=>baseSections.find(section=>section.key===key)).filter(Boolean);
+  if(ordered.length!==3)return;
+  sections.splice(0,sections.length,...ordered);
+  tabs.splice(0,tabs.length,...ordered.map(section=>baseTabs[baseSections.indexOf(section)]));
+  slices.splice(0,slices.length,...ordered.map(section=>baseSlices[baseSections.indexOf(section)]));
+  const timeline=document.querySelector(".timeline");
+  tabs.forEach(tab=>timeline.append(tab));
+  const scroll=$("scroll"),sound=$("sound");
+  slices.forEach(panel=>scroll.insertBefore(panel,sound));
+  $("section-order").value=sections.map(section=>section.key).join(",");
+  updateMoveButtons();
+}
+function moveSection(direction){
+  const target=active+direction;
+  if(target<0||target>=sections.length)return;
+  const selectedKey=sections[active].key;
+  [sections[active],sections[target]]=[sections[target],sections[active]];
+  [tabs[active],tabs[target]]=[tabs[target],tabs[active]];
+  [slices[active],slices[target]]=[slices[target],slices[active]];
+  applySectionOrder(sections.map(section=>section.key).join(","));
+  select(sections.findIndex(section=>section.key===selectedKey));
+  edited();
+  toast("Section order updated");
+}
 function setProject(project){
   if(!project)return;
   if(currentProject)saveCurrentProject();
   currentProject=project;
-  fields.forEach(field=>{field.value=Object.prototype.hasOwnProperty.call(project.data,field.id)?project.data[field.id]:""});
+  const defaults={"model":"v6","weirdness":"50","style-influence":"75","variety":"0","audio-influence":"49","section-order":"s1,s2,s3","s1tag":"[Intro]","s2tag":"[Verse]","s3tag":"[Chorus]"};
+  fields.forEach(field=>{field.value=Object.prototype.hasOwnProperty.call(project.data,field.id)?project.data[field.id]:(defaults[field.id]??"")});
+  applySectionOrder(project.data["section-order"]);
   dirty=false;
   renderProjectPicker();
   $("project-select").value=project.id;
@@ -1147,7 +1254,7 @@ audioDrop.addEventListener("drop",event=>{
 });
 $("copy-open-suno").addEventListener("click",async()=>{
   window.open("https://suno.com/create","_blank","noopener,noreferrer");
-  await copy(build(active),"Prompt copied — paste it into Suno",null);
+  await copy(buildOutput(),"Output copied — paste it into Suno",null);
 });
 
 /* Restore this browser's song library, or seed it from the original starter project. */
