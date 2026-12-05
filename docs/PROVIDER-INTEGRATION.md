@@ -2,7 +2,7 @@
 
 ## OpenRouter (free-only)
 
-The Pages Functions under `functions/api/ai/` provide a server-side OpenRouter connection. Set `OPENROUTER_API_KEY` as a Cloudflare Pages secret (Production, and Preview only if needed). The browser never receives this key.
+The Pages Functions under `functions/api/ai/` provide a server-side OpenRouter connection. Set `OPENROUTER_API_KEY` and a separate random `AI_ACCESS_CODE` as Cloudflare Pages secrets (Production, and Preview only if needed). Generate the access code locally with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Enter that private code in the AI Writer panel; it is kept only in the current tab's session storage. The browser never receives the OpenRouter key.
 
 The model catalogue is fetched from OpenRouter and filtered to IDs ending in `:free` with both input and output pricing equal to zero. The chat endpoint independently rechecks that allowlist before every generation. Paid model IDs, arbitrary IDs, and the dynamic `openrouter/free` router are rejected. There is no paid-model fallback. Free model availability and provider rate limits can change; a failed free model request returns an error rather than spending money elsewhere.
 
