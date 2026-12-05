@@ -406,7 +406,6 @@ body{background:transparent}
 <dialog class="ai-dialog" id="ai-dialog" aria-labelledby="ai-title">
   <div class="ai-shell">
     <div class="ai-head"><div><h2 id="ai-title">Free AI co-writer</h2><p>OpenRouter · verified zero-cost models only</p></div><button type="button" class="ai-close" id="ai-close">Close</button></div>
-    <div class="ai-control"><label for="ai-access">Private AI access code</label><input id="ai-access" type="password" autocomplete="off" placeholder="Set AI_ACCESS_CODE in Cloudflare Pages secrets"></div>
     <div class="ai-controls">
       <div class="ai-control"><label for="ai-model">Free model</label><select id="ai-model"><option value="">Loading free models…</option></select></div>
       <div class="ai-control"><label for="ai-task">Writing task</label><select id="ai-task"><option value="Lyrics / current section">Lyrics / current section</option><option value="Suno Styles prompt">Suno Styles prompt</option><option value="Exclude styles">Exclude styles</option><option value="Songwriting review and suggestions">Songwriting review</option></select></div>
@@ -1339,18 +1338,15 @@ addEventListener("pagehide",()=>{if(currentProject)saveCurrentProject()});
 addEventListener("pageshow",()=>{render();renderProjectPicker()});
 
 /* Server-side OpenRouter co-writer. Only verified :free model IDs are selectable. */
-const aiDialog=$("ai-dialog"),aiModel=$("ai-model"),aiTask=$("ai-task"),aiRequest=$("ai-request"),aiResult=$("ai-result"),aiStatus=$("ai-status"),aiAccess=$("ai-access");
-const AI_ACCESS_SESSION="suno-slice.ai-access-code";
+const aiDialog=$("ai-dialog"),aiModel=$("ai-model"),aiTask=$("ai-task"),aiRequest=$("ai-request"),aiResult=$("ai-result"),aiStatus=$("ai-status");
 let aiModels=[];
 async function loadAiModels(){
   aiModel.replaceChildren(new Option("Loading free models…",""));
   try{
-    const access=aiAccess.value.trim()||sessionStorage.getItem(AI_ACCESS_SESSION)||"";
-    const response=await fetch("/api/ai/models",{headers:{Accept:"application/json","X-App-Access-Code":access}});
+    const response=await fetch("/api/ai/models",{headers:{Accept:"application/json"}});
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||"Could not load free models");
     aiModels=Array.isArray(data.models)?data.models:[];
-    if(access)sessionStorage.setItem(AI_ACCESS_SESSION,access);
     aiModel.replaceChildren(...aiModels.map(model=>new Option(model.name+" · FREE",model.id)));
     if(!aiModels.length)aiModel.add(new Option("No free models currently available",""));
     aiStatus.textContent=aiModels.length+" verified zero-cost models available. Free-tier provider limits apply.";
@@ -1360,22 +1356,21 @@ async function loadAiModels(){
     aiStatus.classList.add("error");
   }
 }
-$("ai-open").addEventListener("click",()=>{aiDialog.showModal();aiAccess.value=sessionStorage.getItem(AI_ACCESS_SESSION)||"";if(!aiModels.length)loadAiModels()});
-aiAccess.addEventListener("change",()=>loadAiModels());
+$("ai-open").addEventListener("click",()=>{aiDialog.showModal();if(!aiModels.length)loadAiModels()});
 $("ai-close").addEventListener("click",()=>aiDialog.close());
 aiDialog.addEventListener("click",event=>{if(event.target===aiDialog)aiDialog.close()});
 $("ai-generate").addEventListener("click",async()=>{
-  const model=aiModel.value,request=aiRequest.value.trim(),access=aiAccess.value.trim()||sessionStorage.getItem(AI_ACCESS_SESSION)||"";
+  const model=aiModel.value,request=aiRequest.value.trim();
   if(!model){aiStatus.textContent="Choose an available free model.";aiStatus.classList.add("error");return}
   if(!request){aiStatus.textContent="Enter a writing instruction first.";aiStatus.classList.add("error");return}
   const button=$("ai-generate");button.disabled=true;button.textContent="Writing…";
   aiStatus.classList.remove("error");aiStatus.textContent="Sending the current song context to the selected free model…";
   aiResult.value="";$("ai-apply").disabled=true;$("ai-copy").disabled=true;
   try{
-    const response=await fetch("/api/ai/chat",{method:"POST",headers:{"Content-Type":"application/json","X-App-Access-Code":access},body:JSON.stringify({model,task:aiTask.value,prompt:request,context:pack()})});
+    const response=await fetch("/api/ai/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,task:aiTask.value,prompt:request,context:pack()})});
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||"AI request failed");
-    aiResult.value=data.text;sessionStorage.setItem(AI_ACCESS_SESSION,access);$("ai-apply").disabled=false;$("ai-copy").disabled=false;
+    aiResult.value=data.text;$("ai-apply").disabled=false;$("ai-copy").disabled=false;
     aiStatus.textContent="Written by "+data.model+" · verified free variant";
   }catch(error){aiStatus.textContent=error.message;aiStatus.classList.add("error")}
   finally{button.disabled=false;button.textContent="Generate with free model"}
