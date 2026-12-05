@@ -330,6 +330,42 @@ body{background:transparent}
 
 .stage .disc-area{margin-top:148px}
 @media(max-width:1180px){.stage .disc-area{margin-top:140px}}
+
+/* Free AI co-writer */
+.ai-dialog{width:min(720px,calc(100vw - 28px));max-height:min(82vh,860px);padding:0;border:1px solid var(--border-strong);border-radius:16px;background:var(--surface);color:var(--fg);box-shadow:0 28px 100px #000b}
+.ai-dialog::backdrop{background:#05050bd9;backdrop-filter:blur(8px)}
+.ai-shell{display:grid;gap:14px;padding:20px}
+.ai-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.ai-head h2{font:700 20px/1.2 var(--font-display)}
+.ai-head p,.ai-meta{font-size:12px;color:var(--fg-subtle)}
+.ai-close{border:1px solid var(--border);background:var(--surface-2);border-radius:9px;padding:7px 10px;color:var(--fg)}
+.ai-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ai-control{display:grid;gap:6px}
+.ai-control label{font-size:12px;color:var(--fg-muted);font-weight:650}
+.ai-control input,.ai-control select,.ai-control textarea,.ai-result{width:100%;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--fg);padding:10px;font:13px/1.55 var(--font-body)}
+.ai-control textarea{min-height:108px;resize:vertical}
+.ai-result{min-height:190px;resize:vertical}
+.ai-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ai-actions .btn{min-height:38px}
+.ai-status{min-height:18px;font-size:12px;color:var(--fg-subtle)}
+.ai-status.error{color:#ff8b8b}
+@media(max-width:600px){.ai-shell{padding:14px}.ai-controls{grid-template-columns:1fr}}
+
+
+/* Official Suno MCP localhost connector */
+.suno-dialog{width:min(680px,calc(100vw - 28px));max-height:min(84vh,880px);padding:0;border:1px solid var(--border-strong);border-radius:16px;background:var(--surface);color:var(--fg);box-shadow:0 28px 100px #000b}
+.suno-dialog::backdrop{background:#05050bd9;backdrop-filter:blur(8px)}
+.suno-shell{display:grid;gap:14px;padding:20px}
+.suno-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.suno-head h2{font:700 20px/1.2 var(--font-display)}
+.suno-head p,.suno-meta{font-size:12px;color:var(--fg-subtle)}
+.suno-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.suno-form label{display:grid;gap:6px;font-size:12px;color:var(--fg-muted);font-weight:650}
+.suno-form input,.suno-form select{width:100%;min-width:0;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--fg);padding:10px;font:13px var(--font-body)}
+.suno-status{padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);font-size:12px;color:var(--fg-muted)}
+.suno-result{max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);font:12px/1.5 ui-monospace,monospace;color:var(--fg-muted)}
+@media(max-width:600px){.suno-shell{padding:14px}.suno-form{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body data-slice="0">
@@ -345,12 +381,44 @@ body{background:transparent}
     </div>
     <div class="song"><label class="sr-only" for="title">Working title</label><input id="title" placeholder="Untitled song — click to name it" autocomplete="off"></div>
     <div class="top-actions">
-      <a class="btn suno-guide" href="https://suno.com/mcp" target="_blank" rel="noopener noreferrer" title="Open Suno's official MCP connection guide"><span>Suno MCP ↗</span></a>
+      <button type="button" class="btn suno-guide" id="suno-open" title="Connect your Suno account through the official MCP OAuth flow"><span>Connect Suno</span></button>
+      <button type="button" class="btn" id="ai-open" title="Open the free AI co-writer">✦ <span>AI Writer</span></button>
       <button type="button" class="btn" id="motion" aria-pressed="true" aria-label="Motion"><i class="dot" aria-hidden="true"></i><span>Motion</span></button>
       <button type="button" class="btn" id="all" aria-label="Copy all Suno outputs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span>Copy all outputs</span></button>
       <button type="button" class="btn" id="download" aria-label="Export .txt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span>Export .txt</span></button>
     </div>
   </header>
+  <dialog class="suno-dialog" id="suno-dialog" aria-labelledby="suno-title">
+  <div class="suno-shell">
+    <div class="suno-head"><div><h2 id="suno-title">Suno account connection</h2><p>Official Suno MCP · OAuth handled by your local bridge</p></div><button type="button" class="ai-close" id="suno-close">Close</button></div>
+    <div class="suno-form">
+      <label>Local connector URL<input id="suno-url" type="url" value="http://127.0.0.1:8788" spellcheck="false"></label>
+      <label>Local bridge API key<input id="suno-key" type="password" autocomplete="off" placeholder="Paste the API_KEY from the local bridge .env"></label>
+    </div>
+    <div class="ai-actions"><button type="button" class="btn primary" id="suno-connect">Connect / Check account</button><span class="suno-meta" id="suno-credits">Not connected</span></div>
+    <div class="suno-form"><label>Suno model<select id="suno-model"><option value="">Connect to load your models</option></select></label><label>Generation status<div class="suno-status" id="suno-status">Start the local bridge and its CORS proxy, then connect.</div></label></div>
+    <div class="ai-actions"><button type="button" class="btn" id="suno-generate" disabled>Generate this song in Suno</button><span class="suno-meta">Generation spends your Suno credits. Suno chooses the clip count.</span></div>
+    <pre class="suno-result" id="suno-result">No generation submitted.</pre>
+    <p class="suno-meta">Your local API key stays in this tab's session storage and is sent only to 127.0.0.1. Suno OAuth credentials stay with the local MCP bridge.</p>
+  </div>
+</dialog>
+
+<dialog class="ai-dialog" id="ai-dialog" aria-labelledby="ai-title">
+  <div class="ai-shell">
+    <div class="ai-head"><div><h2 id="ai-title">Free AI co-writer</h2><p>OpenRouter · verified zero-cost models only</p></div><button type="button" class="ai-close" id="ai-close">Close</button></div>
+    <div class="ai-control"><label for="ai-access">Private AI access code</label><input id="ai-access" type="password" autocomplete="off" placeholder="Set AI_ACCESS_CODE in Cloudflare Pages secrets"></div>
+    <div class="ai-controls">
+      <div class="ai-control"><label for="ai-model">Free model</label><select id="ai-model"><option value="">Loading free models…</option></select></div>
+      <div class="ai-control"><label for="ai-task">Writing task</label><select id="ai-task"><option value="Lyrics / current section">Lyrics / current section</option><option value="Suno Styles prompt">Suno Styles prompt</option><option value="Exclude styles">Exclude styles</option><option value="Songwriting review and suggestions">Songwriting review</option></select></div>
+    </div>
+    <div class="ai-control"><label for="ai-request">What should the co-writer do?</label><textarea id="ai-request" placeholder="e.g. Rewrite this chorus with tighter internal rhymes, keep the meaning, and make the final line memorable."></textarea></div>
+    <div class="ai-actions"><button type="button" class="btn primary" id="ai-generate">Generate with free model</button><span class="ai-meta" id="ai-model-note">No paid-model fallback. Your OpenRouter key stays server-side.</span></div>
+    <div class="ai-control"><label for="ai-result">Result</label><textarea class="ai-result" id="ai-result" placeholder="Your co-writer's response will appear here…" readonly></textarea></div>
+    <div class="ai-actions"><button type="button" class="btn" id="ai-apply" disabled>Use in song</button><button type="button" class="btn" id="ai-copy" disabled>Copy result</button></div>
+    <p class="ai-status" id="ai-status" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+
   <noscript><p>Suno Slice needs JavaScript to build prompts.</p></noscript>
   <main class="main">
     <h1 class="sr-only">Suno Slice song prompt builder</h1>
@@ -1270,5 +1338,134 @@ const selectedProject=projects[0];
 setProject(selectedProject);
 addEventListener("pagehide",()=>{if(currentProject)saveCurrentProject()});
 addEventListener("pageshow",()=>{render();renderProjectPicker()});
+
+/* Server-side OpenRouter co-writer. Only verified :free model IDs are selectable. */
+const aiDialog=$("ai-dialog"),aiModel=$("ai-model"),aiTask=$("ai-task"),aiRequest=$("ai-request"),aiResult=$("ai-result"),aiStatus=$("ai-status"),aiAccess=$("ai-access");
+const AI_ACCESS_SESSION="suno-slice.ai-access-code";
+let aiModels=[];
+async function loadAiModels(){
+  aiModel.replaceChildren(new Option("Loading free models…",""));
+  try{
+    const access=aiAccess.value.trim()||sessionStorage.getItem(AI_ACCESS_SESSION)||"";
+    const response=await fetch("/api/ai/models",{headers:{Accept:"application/json","X-App-Access-Code":access}});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Could not load free models");
+    aiModels=Array.isArray(data.models)?data.models:[];
+    if(access)sessionStorage.setItem(AI_ACCESS_SESSION,access);
+    aiModel.replaceChildren(...aiModels.map(model=>new Option(model.name+" · FREE",model.id)));
+    if(!aiModels.length)aiModel.add(new Option("No free models currently available",""));
+    aiStatus.textContent=aiModels.length+" verified zero-cost models available. Free-tier provider limits apply.";
+  }catch(error){
+    aiModel.replaceChildren(new Option("Free model list unavailable",""));
+    aiStatus.textContent=error.message;
+    aiStatus.classList.add("error");
+  }
+}
+$("ai-open").addEventListener("click",()=>{aiDialog.showModal();aiAccess.value=sessionStorage.getItem(AI_ACCESS_SESSION)||"";if(!aiModels.length)loadAiModels()});
+aiAccess.addEventListener("change",()=>loadAiModels());
+$("ai-close").addEventListener("click",()=>aiDialog.close());
+aiDialog.addEventListener("click",event=>{if(event.target===aiDialog)aiDialog.close()});
+$("ai-generate").addEventListener("click",async()=>{
+  const model=aiModel.value,request=aiRequest.value.trim(),access=aiAccess.value.trim()||sessionStorage.getItem(AI_ACCESS_SESSION)||"";
+  if(!model){aiStatus.textContent="Choose an available free model.";aiStatus.classList.add("error");return}
+  if(!request){aiStatus.textContent="Enter a writing instruction first.";aiStatus.classList.add("error");return}
+  const button=$("ai-generate");button.disabled=true;button.textContent="Writing…";
+  aiStatus.classList.remove("error");aiStatus.textContent="Sending the current song context to the selected free model…";
+  aiResult.value="";$("ai-apply").disabled=true;$("ai-copy").disabled=true;
+  try{
+    const response=await fetch("/api/ai/chat",{method:"POST",headers:{"Content-Type":"application/json","X-App-Access-Code":access},body:JSON.stringify({model,task:aiTask.value,prompt:request,context:pack()})});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"AI request failed");
+    aiResult.value=data.text;sessionStorage.setItem(AI_ACCESS_SESSION,access);$("ai-apply").disabled=false;$("ai-copy").disabled=false;
+    aiStatus.textContent="Written by "+data.model+" · verified free variant";
+  }catch(error){aiStatus.textContent=error.message;aiStatus.classList.add("error")}
+  finally{button.disabled=false;button.textContent="Generate with free model"}
+});
+$("ai-copy").addEventListener("click",()=>copy(aiResult.value,"AI result copied",null));
+$("ai-apply").addEventListener("click",()=>{
+  const text=aiResult.value.trim();if(!text)return;
+  const task=aiTask.value;
+  let target=null;
+  if(task==="Lyrics / current section")target=$(sections[active].key+"lyrics");
+  else if(task==="Suno Styles prompt")target=$("style");
+  else if(task==="Exclude styles")target=$("avoid");
+  if(!target){toast("Review output copied; choose a writing task to insert it into a field.");copy(text,"Review copied",null);return}
+  target.value=text;edited();
+  aiDialog.close();toast("AI result inserted into "+(task==="Lyrics / current section"?"current section lyrics":task==="Suno Styles prompt"?"Styles":"Exclude styles"));
+});
+
+
+/* Suno official MCP connector: browser -> loopback CORS proxy -> local REST bridge -> official MCP OAuth. */
+const sunoDialog=$("suno-dialog"),sunoUrl=$("suno-url"),sunoKey=$("suno-key"),sunoStatus=$("suno-status"),sunoModel=$("suno-model"),sunoResult=$("suno-result"),sunoCredits=$("suno-credits");
+const SUNO_KEY_SESSION="suno-slice.local-bridge-key";
+let sunoConnected=false;
+function sunoBase(){return sunoUrl.value.trim().replace(/\/$/,"")}
+async function sunoFetch(path,options={}){
+  const key=sessionStorage.getItem(SUNO_KEY_SESSION)||sunoKey.value.trim();
+  const response=await fetch(sunoBase()+path,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+key,...(options.body?{"Content-Type":"application/json"}:{})}});
+  const data=await response.json().catch(()=>({error:"Local connector returned an unreadable response"}));
+  if(!response.ok)throw new Error(data.error||"Local Suno bridge error ("+response.status+")");
+  return data;
+}
+$("suno-open").addEventListener("click",()=>{sunoDialog.showModal();sunoKey.value=sessionStorage.getItem(SUNO_KEY_SESSION)||"";sunoConnected=false;$("suno-generate").disabled=true});
+$("suno-close").addEventListener("click",()=>sunoDialog.close());
+sunoDialog.addEventListener("click",event=>{if(event.target===sunoDialog)sunoDialog.close()});
+$("suno-connect").addEventListener("click",async()=>{
+  const key=sunoKey.value.trim()||sessionStorage.getItem(SUNO_KEY_SESSION)||"";
+  if(!key){sunoStatus.textContent="Enter the local bridge API key.";return}
+  $("suno-connect").disabled=true;sunoStatus.textContent="Checking local bridge and Suno account…";
+  try{
+    const health=await fetch(sunoBase()+"/health");
+    if(!health.ok)throw new Error("Local bridge proxy is not responding. Start the local connector proxy.");
+    sessionStorage.setItem(SUNO_KEY_SESSION,key);
+    const [usage,models]=await Promise.all([sunoFetch("/api/usage"),sunoFetch("/api/models")]);
+    const allowed=Array.isArray(models.allowed_models)?models.allowed_models:[];
+    sunoModel.replaceChildren(...allowed.map(model=>new Option(model,model)));
+    if(!allowed.length)sunoModel.add(new Option("No models available on this Suno account",""));
+    const credits=usage.suno_account?.credits_remaining;
+    sunoCredits.textContent=Number.isFinite(credits)?credits+" Suno credits remaining":"Suno account connected";
+    sunoStatus.textContent="Connected · "+allowed.length+" account model(s) available.";
+    sunoKey.value="";sunoConnected=true;$("suno-generate").disabled=!allowed.length;
+  }catch(error){
+    sessionStorage.removeItem(SUNO_KEY_SESSION);sunoConnected=false;$("suno-generate").disabled=true;
+    sunoStatus.textContent=error.message;
+  }finally{$("suno-connect").disabled=false}
+});
+$("suno-generate").addEventListener("click",async()=>{
+  if(!sunoConnected||!sunoModel.value)return;
+  const lyrics=lyricsText(),style=stylesText(),exclude=excludeText();
+  if(lyrics.length>5000||style.length>1000||exclude.length>1000){sunoStatus.textContent="Suno limits: lyrics 5,000 characters, Styles 1,000, Exclude 1,000. Shorten the relevant field before generating.";return}
+  if(!lyrics.trim()&&!style.trim()){sunoStatus.textContent="Add lyrics or a musical description before generating.";return}
+  const credits=sunoCredits.textContent||"your Suno balance";
+  if(!window.confirm("Generate this song using "+sunoModel.value+"?\n\nThis uses "+credits+". Suno may create multiple clips per request. This cannot be undone."))return;
+  const button=$("suno-generate");button.disabled=true;button.textContent="Submitting…";
+  sunoStatus.textContent="Submitting generation request to Suno…";sunoResult.textContent="Waiting for Suno…";
+  const controls={
+    weirdness:Number(val("weirdness"))/100,
+    style_influence:Number(val("style-influence"))/100,
+    variety:Math.max(0,Math.min(4,Math.round(Number(val("variety"))/25)))
+  };
+  const payload={
+    title:val("title")||"Untitled",
+    model:sunoModel.value,
+    idempotency_key:crypto.randomUUID(),
+    controls
+  };
+  if(lyrics.trim()){payload.lyrics=lyrics;if(style.trim())payload.style=style;if(exclude.trim())payload.negative_style=exclude}
+  else {payload.description=[style,exclude?"Avoid: "+exclude:""].filter(Boolean).join(". ")}
+  try{
+    const data=await sunoFetch("/api/songs?wait=playable&timeout=50",{method:"POST",body:JSON.stringify(payload)});
+    sunoResult.textContent=JSON.stringify(data,null,2);
+    const created=data.created||data;
+    const clips=Array.isArray(data.clips)?data.clips:[];
+    const ids=created.clip_ids|| (created.id?[created.id]:[]);
+    sunoStatus.textContent=clips.length?("Suno returned "+clips.length+" clip result(s)."):(ids.length?"Generation accepted · "+ids.length+" clip ID(s) returned.":"Suno accepted the request.");
+    const usage=await sunoFetch("/api/usage").catch(()=>null);
+    const creditsLeft=usage?.suno_account?.credits_remaining;
+    if(Number.isFinite(creditsLeft))sunoCredits.textContent=creditsLeft+" Suno credits remaining";
+  }catch(error){sunoStatus.textContent=error.message;sunoResult.textContent="Generation failed. Check the bridge logs and Suno account status."}
+  finally{button.disabled=!sunoConnected;button.textContent="Generate this song in Suno"}
+});
+
 </script>
 </body></html>
