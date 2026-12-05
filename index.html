@@ -1088,10 +1088,12 @@ async function renderAudioReferences(){
     const player=document.createElement("audio");player.controls=true;player.preload="metadata";player.setAttribute("aria-label","Play "+asset.name);
     row.append(info,remove,player);host.append(row);
     remove.addEventListener("click",async()=>{
+      const owner=projects.find(project=>project.id===currentProject.id);
       try{
         await audioDbRequest("readwrite","delete",asset.key);
-        currentProject.assets=currentProject.assets.filter(item=>item.id!==asset.id);
-        saveCurrentProject();renderAudioReferences();toast("Audio reference removed");
+        if(owner){owner.assets=owner.assets.filter(item=>item.id!==asset.id);owner.updatedAt=Date.now();writeProjects();renderProjectPicker()}
+        if(currentProject&&currentProject.id===owner?.id)renderAudioReferences();
+        toast("Audio reference removed");
       }catch(error){toast("Could not remove audio: "+error.message)}
     });
     try{
@@ -1109,19 +1111,21 @@ async function renderAudioReferences(){
   }
 }
 async function addAudioFiles(fileList){
-  if(!currentProject){toast("Create a song before adding audio");return}
+  const owner=currentProject;
+  if(!owner){toast("Create a song before adding audio");return}
   const files=[...fileList].filter(file=>file.type.startsWith("audio/")||/\.(mp3|wav|m4a|aac|flac|ogg|opus|aiff|aif)$/i.test(file.name));
   if(!files.length){toast("Choose an audio file");return}
-  if((currentProject.assets||[]).length+files.length>12){toast("Keep up to 12 audio references per song");return}
+  if((owner.assets||[]).length+files.length>12){toast("Keep up to 12 audio references per song");return}
   try{
     for(const file of files){
-      const id=makeId(),key=currentProject.id+":"+id;
+      const id=makeId(),key=owner.id+":"+id;
       const asset={id,key,name:file.name,type:file.type||"audio/*",size:file.size,addedAt:Date.now(),duration:null};
       await audioDbRequest("readwrite","put",{key,blob:file,name:file.name,type:file.type||"audio/*"});
-      currentProject.assets=currentProject.assets||[];
-      currentProject.assets.push(asset);
+      owner.assets=owner.assets||[];
+      owner.assets.push(asset);
     }
-    saveCurrentProject();await renderAudioReferences();
+    owner.updatedAt=Date.now();writeProjects();renderProjectPicker();
+    if(currentProject&&currentProject.id===owner.id)await renderAudioReferences();
     toast(files.length+" audio reference"+(files.length===1?" added":"s added"));
   }catch(error){toast("Audio could not be stored locally: "+error.message)}
 }
