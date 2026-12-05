@@ -415,7 +415,7 @@ body{background:transparent}
         <label>Suno model<select id="suno-cloud-model" disabled><option value="">Connect your account to load available models</option></select></label>
         <label>Account credits<div class="suno-status" id="suno-cloud-credits">Not connected</div></label>
       </div>
-      <div class="ai-actions"><button type="button" class="btn" id="suno-cloud-generate" disabled>Generate this song in Suno</button><span class="suno-meta">Uses your Suno credits. Suno controls how many clips each generation returns.</span></div>
+      <div class="ai-actions"><button type="button" class="btn" id="suno-cloud-recommend" disabled>Recommend Suno model</button><button type="button" class="btn primary" id="suno-cloud-generate" disabled>Generate this song in Suno</button><span class="suno-meta">Uses your Suno credits. Suno controls how many clips each generation returns.</span></div>
       <p class="suno-status" id="suno-cloud-status" role="status" aria-live="polite">Connect once with Suno OAuth. Your tokens stay in this browser tab and are not stored by Suno Slice.</p>
       <div class="suno-cloud-clips" id="suno-cloud-clips"></div>
       <pre class="suno-result" id="suno-cloud-result">No generation submitted.</pre>
@@ -1507,7 +1507,7 @@ const sunoCloudBadge=$("suno-cloud-badge"),sunoCloudStatus=$("suno-cloud-status"
 let sunoCloudSessionId="",sunoCloudRequestId=0,sunoCloudAllowedModels=[],sunoCloudLastAnalysis=null,sunoCloudToolNames={},sunoCloudAdvancedControls=false;
 function sunoCloudAuth(){try{return JSON.parse(sessionStorage.getItem(SUNO_CLOUD_AUTH_KEY)||"null")}catch{return null}}
 function saveSunoCloudAuth(auth){sessionStorage.setItem(SUNO_CLOUD_AUTH_KEY,JSON.stringify(auth))}
-function clearSunoCloudAuth(){sessionStorage.removeItem(SUNO_CLOUD_AUTH_KEY);sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);sunoCloudSessionId="";sunoCloudAllowedModels=[];sunoCloudToolNames={};sunoCloudAdvancedControls=false;sunoCloudModel.replaceChildren(new Option("Connect your account to load available models",""));sunoCloudModel.disabled=true;sunoCloudGenerate.disabled=true;$("suno-cloud-connect").disabled=false;$("suno-cloud-disconnect").disabled=true;sunoCloudBadge.textContent="Not connected";sunoCloudBadge.dataset.connected="false";sunoCloudCredits.textContent="Not connected";sunoCloudStatus.textContent="Disconnected from Suno."}
+function clearSunoCloudAuth(){sessionStorage.removeItem(SUNO_CLOUD_AUTH_KEY);sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);sunoCloudSessionId="";sunoCloudAllowedModels=[];sunoCloudToolNames={};sunoCloudAdvancedControls=false;sunoCloudModel.replaceChildren(new Option("Connect your account to load available models",""));sunoCloudModel.disabled=true;sunoCloudGenerate.disabled=true;$("suno-cloud-recommend").disabled=true;$("suno-cloud-connect").disabled=false;$("suno-cloud-disconnect").disabled=true;sunoCloudBadge.textContent="Not connected";sunoCloudBadge.dataset.connected="false";sunoCloudCredits.textContent="Not connected";sunoCloudStatus.textContent="Disconnected from Suno."}
 function randomSunoString(bytes=48){const data=new Uint8Array(bytes);crypto.getRandomValues(data);return Array.from(data,b=>String.fromCharCode(b)).map((_,i)=>data[i].toString(16).padStart(2,"0")).join("")}
 function base64Url(bytes){let binary="";for(const byte of bytes)binary+=String.fromCharCode(byte);return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 async function sunoPkceChallenge(verifier){const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier));return base64Url(new Uint8Array(digest))}
@@ -1601,7 +1601,7 @@ async function initialiseSunoCloud(){
   const credits=account.credits_remaining??account.credits??null;
   sunoCloudCredits.textContent=Number.isFinite(Number(credits))?Number(credits)+" credits remaining":(account.plan||"Suno account connected");
   sunoCloudBadge.textContent="Connected";sunoCloudBadge.dataset.connected="true";
-  $("suno-cloud-disconnect").disabled=false;sunoCloudGenerate.disabled=false;
+  $("suno-cloud-disconnect").disabled=false;sunoCloudGenerate.disabled=false;$("suno-cloud-recommend").disabled=sunoCloudAllowedModels.length<1;
   sunoCloudStatus.textContent="Connected to your Suno account · "+models.length+" model(s) available. Generation runs through Suno's hosted service."+(sunoCloudAdvancedControls?"":" Advanced slider controls are not included with this account; Suno defaults will be used.");
 }
 async function finishSunoCloudOAuth(params){
@@ -1636,6 +1636,13 @@ $("suno-cloud-connect").addEventListener("click",async()=>{
   }catch(error){if(popup)popup.close();sunoCloudStatus.textContent="Could not start Suno sign-in: "+error.message;button.disabled=false}
 });
 $("suno-cloud-disconnect").addEventListener("click",clearSunoCloudAuth);
+$("suno-cloud-recommend").addEventListener("click",()=>{
+  if(!sunoCloudAllowedModels.length){sunoCloudStatus.textContent="Connect Suno first to load the models available to your account.";return}
+  aiTask.value="Suno model recommendation";
+  aiRequest.value="Choose the best Suno model for this song before generation. Compare the song's genre, arrangement, intended novelty, vocal direction and desired consistency against only the models listed for my connected Suno account. Give one selected model using the required SELECTED_SUNO_MODEL line, then explain the trade-off briefly. Do not claim private weights or undocumented architecture.";
+  aiDialog.showModal();
+  if(!aiModels.length)loadAiModels();
+});
 $("suno-cloud-generate").addEventListener("click",async()=>{
   const model=sunoCloudModel.value;if(!model)return;
   const lyrics=lyricsText(),style=stylesText(),exclude=excludeText();
