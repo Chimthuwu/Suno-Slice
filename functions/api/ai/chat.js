@@ -6,7 +6,7 @@ Do not claim you generated audio. Do not invent Suno controls or guarantee that 
 Return the requested creative output directly, without a preamble or markdown fences unless formatting is useful.`;
 
 export async function onRequestPost({ request, env }) {
-  const blocked = guardRequest(request);
+  const blocked = guardRequest(request, env);
   if (blocked) return blocked;
   if (!env.OPENROUTER_API_KEY) return json({ error: "OPENROUTER_API_KEY is not configured in Cloudflare Pages environment variables." }, 503);
 
