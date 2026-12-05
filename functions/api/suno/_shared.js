@@ -48,18 +48,26 @@ export async function discoverSunoOAuth() {
 
   const authServer = resource.authorization_servers[0];
   const authUrl = new URL(authServer);
-  if (authUrl.origin !== new URL(SUNO_AUTH_SERVER).origin || authUrl.pathname !== new URL(SUNO_AUTH_SERVER).pathname) {
+  const expectedAuthUrl = new URL(SUNO_AUTH_SERVER);
+  if (authUrl.origin !== expectedAuthUrl.origin ||
+      authUrl.pathname.replace(/\\/+$/, "") !== expectedAuthUrl.pathname.replace(/\\/+$/, "")) {
     throw new Error("Suno returned an unexpected authorization server.");
   }
   const metadataUrl = authUrl.origin + "/.well-known/oauth-authorization-server" + authUrl.pathname;
   const metadataResponse = await fetch(metadataUrl, { headers: { Accept: "application/json" } });
   if (!metadataResponse.ok) throw new Error("Suno OAuth server metadata returned " + metadataResponse.status);
   const metadata = await metadataResponse.json();
+  if (metadata.issuer !== authServer) {
+    throw new Error("Suno OAuth issuer does not match the discovered authorization server.");
+  }
 
-  for (const key of ["authorization_endpoint", "token_endpoint", "registration_endpoint"]) {
+  for (const key of ["authorization_endpoint", "token_endpoint"]) {
     if (!metadata[key] || !sameAuthOrigin(metadata[key], authUrl.origin)) {
       throw new Error("Suno OAuth metadata is missing a safe " + key + ".");
     }
+  }
+  if (!metadata.registration_endpoint && metadata.client_id_metadata_document_supported !== true) {
+    throw new Error("Suno does not advertise a supported public-client registration method.");
   }
   if (!Array.isArray(metadata.code_challenge_methods_supported) ||
       !metadata.code_challenge_methods_supported.includes("S256")) {
@@ -71,7 +79,10 @@ export async function discoverSunoOAuth() {
     scopes: Array.isArray(resource.scopes_supported) ? resource.scopes_supported : [],
     authorizationEndpoint: metadata.authorization_endpoint,
     tokenEndpoint: metadata.token_endpoint,
-    registrationEndpoint: metadata.registration_endpoint
+    registrationEndpoint: metadata.registration_endpoint || null,
+    issuer: metadata.issuer,
+    clientIdMetadataDocumentSupported: metadata.client_id_metadata_document_supported === true,
+    authorizationResponseIssParameterSupported: metadata.authorization_response_iss_parameter_supported === true
   };
 }
 
