@@ -1401,7 +1401,7 @@ $("ai-generate").addEventListener("click",async()=>{
   aiStatus.classList.remove("error");aiStatus.textContent="Sending the current song context to the selected free model…";
   aiResult.value="";$("ai-apply").disabled=true;$("ai-copy").disabled=true;
   try{
-    const response=await fetch("/api/ai/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,task:aiTask.value,prompt:request,context:pack()})});
+    const response=await fetch("/api/ai/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,task:aiTask.value,prompt:request,context:pack()+"\n\nSUNO ACCOUNT MODELS AVAILABLE: "+(sunoCloudAllowedModels.map(item=>item.id).join(", ")||"Not connected")+"\n\nLATEST SUNO GENERATION ANALYSIS: "+(sunoCloudLastAnalysis?JSON.stringify(sunoCloudLastAnalysis):"No audio analysis available yet.")})});
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||"AI request failed");
     aiResult.value=data.text;$("ai-apply").disabled=false;$("ai-copy").disabled=false;
@@ -1414,10 +1414,14 @@ $("ai-apply").addEventListener("click",()=>{
   const text=aiResult.value.trim();if(!text)return;
   const task=aiTask.value;
   let target=null;
-  if(task==="Lyrics / current section")target=$(sections[active].key+"lyrics");
-  else if(task==="Suno Styles prompt")target=$("style");
-  else if(task==="Exclude styles")target=$("avoid");
-  if(!target){toast("Review output copied; choose a writing task to insert it into a field.");copy(text,"Review copied",null);return}
+  if(task==="Lyrics / current section"||task==="Lyrics meta-tag arrangement")target=$(sections[active].key+"lyrics");
+  else if(task==="Suno Styles prompt"||task==="Style architect / inspiration analysis")target=$("style");
+  else if(task==="Exclude styles"||task==="Negative prompt refinement")target=$("avoid");
+  else if(task==="Suno model recommendation"){
+    const match=sunoCloudAllowedModels.find(item=>text.toLowerCase().includes(item.id.toLowerCase()));
+    if(match){sunoCloudModel.value=match.id;toast("Suno model selected: "+match.name);copy(text,"Model rationale copied",null);aiDialog.close();return}
+  }
+  if(!target){toast("Review output copied. Use the recommendation to decide the next take.");copy(text,"Review copied",null);return}
   target.value=text;edited();
   aiDialog.close();toast("AI result inserted into "+(task==="Lyrics / current section"?"current section lyrics":task==="Suno Styles prompt"?"Styles":"Exclude styles"));
 });
@@ -1653,9 +1657,14 @@ async function pollSunoCloudClips(ids){
             const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=audioUrl;card.append(audio);
             const link=document.createElement("a");link.href=audioUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open audio";card.append(link);
           }
-          if(clip.status==="complete"||clip.status==="error"||clip.status==="failed")pending.delete(id);
+              if(clip.status==="complete"||clip.status==="error"||clip.status==="failed")pending.delete(id);
         }
-        if(clip.status==="complete"||clip.status==="error"||clip.status==="failed")pending.delete(id);
+        if(clip.status==="complete"||clip.status==="error"||clip.status==="failed"){
+          pending.delete(id);
+          if(clip.status==="complete"&&!sunoCloudLastAnalysis){
+            try{sunoCloudLastAnalysis=await sunoCloudTool("audio-analysis",{id})}catch(error){sunoCloudLastAnalysis={id,analysis_error:error.message}}
+          }
+        }
       }catch(error){const card=Array.from(sunoCloudClips.children).find(item=>item.dataset.clipId===id);if(card)card.querySelector(".suno-meta").textContent="Status check: "+error.message}
     }
     if(pending.size)await new Promise(resolve=>setTimeout(resolve,7000));
