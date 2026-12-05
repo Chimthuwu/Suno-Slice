@@ -52,7 +52,17 @@ export async function getFreeModels(env) {
   return cachedModels;
 }
 
-export function guardRequest(request) {
+function secureEqual(a, b) {
+  if (a.length !== b.length || !a.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+export function guardRequest(request, env) {
+  if (!env.AI_ACCESS_CODE) return json({ error: "AI_ACCESS_CODE is not configured. Set a private access code in Cloudflare Pages secrets." }, 503);
+  const supplied = request.headers.get("X-App-Access-Code") || "";
+  if (!secureEqual(supplied, env.AI_ACCESS_CODE)) return json({ error: "Enter the private Suno Slice AI access code." }, 401);
   if (!allowedOrigin(request)) return json({ error: "Origin not allowed" }, 403);
   if (!rateAllowed(request)) return json({ error: "Rate limit reached. Wait one minute and try again." }, 429);
   return null;
