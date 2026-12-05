@@ -1423,7 +1423,7 @@ $("ai-apply").addEventListener("click",()=>{
   }
   if(!target){toast("Review output copied. Use the recommendation to decide the next take.");copy(text,"Review copied",null);return}
   target.value=text;edited();
-  aiDialog.close();toast("AI result inserted into "+(task==="Lyrics / current section"?"current section lyrics":task==="Suno Styles prompt"?"Styles":"Exclude styles"));
+  aiDialog.close();toast("AI result inserted into "+((task==="Lyrics / current section"||task==="Lyrics meta-tag arrangement")?"current section lyrics":(task==="Suno Styles prompt"||task==="Style architect / inspiration analysis")?"Styles":"Exclude styles"));
 });
 
 
@@ -1602,7 +1602,7 @@ $("suno-cloud-connect").addEventListener("click",async()=>{
   try{
     const response=await fetch("/api/suno/oauth/start",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
     const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not start Suno sign-in.");
-    const verifier=randomSunoString(32),challenge=await sunoPkceChallenge(verifier),state=randomSunoString(24),redirectUri=data.redirect_uri||data.redirect_uri;
+    const verifier=randomSunoString(32),challenge=await sunoPkceChallenge(verifier),state=randomSunoString(24),redirectUri=data.redirect_uri;
     const flow={client_id:data.client_id,redirect_uri:redirectUri,verifier,state};
     sessionStorage.setItem(SUNO_CLOUD_FLOW_KEY,JSON.stringify(flow));
     const url=new URL(data.authorization_endpoint);
