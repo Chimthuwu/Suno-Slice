@@ -330,6 +330,27 @@ body{background:transparent}
 
 .stage .disc-area{margin-top:148px}
 @media(max-width:1180px){.stage .disc-area{margin-top:140px}}
+
+/* Free AI co-writer */
+.ai-dialog{width:min(720px,calc(100vw - 28px));max-height:min(82vh,860px);padding:0;border:1px solid var(--border-strong);border-radius:16px;background:var(--surface);color:var(--fg);box-shadow:0 28px 100px #000b}
+.ai-dialog::backdrop{background:#05050bd9;backdrop-filter:blur(8px)}
+.ai-shell{display:grid;gap:14px;padding:20px}
+.ai-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.ai-head h2{font:700 20px/1.2 var(--font-display)}
+.ai-head p,.ai-meta{font-size:12px;color:var(--fg-subtle)}
+.ai-close{border:1px solid var(--border);background:var(--surface-2);border-radius:9px;padding:7px 10px;color:var(--fg)}
+.ai-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ai-control{display:grid;gap:6px}
+.ai-control label{font-size:12px;color:var(--fg-muted);font-weight:650}
+.ai-control select,.ai-control textarea,.ai-result{width:100%;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--fg);padding:10px;font:13px/1.55 var(--font-body)}
+.ai-control textarea{min-height:108px;resize:vertical}
+.ai-result{min-height:190px;resize:vertical}
+.ai-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ai-actions .btn{min-height:38px}
+.ai-status{min-height:18px;font-size:12px;color:var(--fg-subtle)}
+.ai-status.error{color:#ff8b8b}
+@media(max-width:600px){.ai-shell{padding:14px}.ai-controls{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body data-slice="0">
@@ -346,11 +367,27 @@ body{background:transparent}
     <div class="song"><label class="sr-only" for="title">Working title</label><input id="title" placeholder="Untitled song — click to name it" autocomplete="off"></div>
     <div class="top-actions">
       <a class="btn suno-guide" href="https://suno.com/mcp" target="_blank" rel="noopener noreferrer" title="Open Suno's official MCP connection guide"><span>Suno MCP ↗</span></a>
+      <button type="button" class="btn" id="ai-open" title="Open the free AI co-writer">✦ <span>AI Writer</span></button>
       <button type="button" class="btn" id="motion" aria-pressed="true" aria-label="Motion"><i class="dot" aria-hidden="true"></i><span>Motion</span></button>
       <button type="button" class="btn" id="all" aria-label="Copy all Suno outputs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span>Copy all outputs</span></button>
       <button type="button" class="btn" id="download" aria-label="Export .txt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span>Export .txt</span></button>
     </div>
   </header>
+  <dialog class="ai-dialog" id="ai-dialog" aria-labelledby="ai-title">
+  <div class="ai-shell">
+    <div class="ai-head"><div><h2 id="ai-title">Free AI co-writer</h2><p>OpenRouter · verified zero-cost models only</p></div><button type="button" class="ai-close" id="ai-close">Close</button></div>
+    <div class="ai-controls">
+      <div class="ai-control"><label for="ai-model">Free model</label><select id="ai-model"><option value="">Loading free models…</option></select></div>
+      <div class="ai-control"><label for="ai-task">Writing task</label><select id="ai-task"><option value="Lyrics / current section">Lyrics / current section</option><option value="Suno Styles prompt">Suno Styles prompt</option><option value="Exclude styles">Exclude styles</option><option value="Songwriting review and suggestions">Songwriting review</option></select></div>
+    </div>
+    <div class="ai-control"><label for="ai-request">What should the co-writer do?</label><textarea id="ai-request" placeholder="e.g. Rewrite this chorus with tighter internal rhymes, keep the meaning, and make the final line memorable."></textarea></div>
+    <div class="ai-actions"><button type="button" class="btn primary" id="ai-generate">Generate with free model</button><span class="ai-meta" id="ai-model-note">No paid-model fallback. Your OpenRouter key stays server-side.</span></div>
+    <div class="ai-control"><label for="ai-result">Result</label><textarea class="ai-result" id="ai-result" placeholder="Your co-writer's response will appear here…" readonly></textarea></div>
+    <div class="ai-actions"><button type="button" class="btn" id="ai-apply" disabled>Use in song</button><button type="button" class="btn" id="ai-copy" disabled>Copy result</button></div>
+    <p class="ai-status" id="ai-status" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+
   <noscript><p>Suno Slice needs JavaScript to build prompts.</p></noscript>
   <main class="main">
     <h1 class="sr-only">Suno Slice song prompt builder</h1>
@@ -1270,5 +1307,57 @@ const selectedProject=projects[0];
 setProject(selectedProject);
 addEventListener("pagehide",()=>{if(currentProject)saveCurrentProject()});
 addEventListener("pageshow",()=>{render();renderProjectPicker()});
+
+/* Server-side OpenRouter co-writer. Only verified :free model IDs are selectable. */
+const aiDialog=$("ai-dialog"),aiModel=$("ai-model"),aiTask=$("ai-task"),aiRequest=$("ai-request"),aiResult=$("ai-result"),aiStatus=$("ai-status");
+let aiModels=[];
+async function loadAiModels(){
+  aiModel.replaceChildren(new Option("Loading free models…",""));
+  try{
+    const response=await fetch("/api/ai/models",{headers:{Accept:"application/json"}});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Could not load free models");
+    aiModels=Array.isArray(data.models)?data.models:[];
+    aiModel.replaceChildren(...aiModels.map(model=>new Option(model.name+" · FREE",model.id)));
+    if(!aiModels.length)aiModel.add(new Option("No free models currently available",""));
+    aiStatus.textContent=aiModels.length+" verified zero-cost models available. Free-tier provider limits apply.";
+  }catch(error){
+    aiModel.replaceChildren(new Option("Free model list unavailable",""));
+    aiStatus.textContent=error.message;
+    aiStatus.classList.add("error");
+  }
+}
+$("ai-open").addEventListener("click",()=>{aiDialog.showModal();if(!aiModels.length)loadAiModels()});
+$("ai-close").addEventListener("click",()=>aiDialog.close());
+aiDialog.addEventListener("click",event=>{if(event.target===aiDialog)aiDialog.close()});
+$("ai-generate").addEventListener("click",async()=>{
+  const model=aiModel.value,request=aiRequest.value.trim();
+  if(!model){aiStatus.textContent="Choose an available free model.";aiStatus.classList.add("error");return}
+  if(!request){aiStatus.textContent="Enter a writing instruction first.";aiStatus.classList.add("error");return}
+  const button=$("ai-generate");button.disabled=true;button.textContent="Writing…";
+  aiStatus.classList.remove("error");aiStatus.textContent="Sending the current song context to the selected free model…";
+  aiResult.value="";$("ai-apply").disabled=true;$("ai-copy").disabled=true;
+  try{
+    const response=await fetch("/api/ai/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,task:aiTask.value,prompt:request,context:pack()})});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"AI request failed");
+    aiResult.value=data.text;$("ai-apply").disabled=false;$("ai-copy").disabled=false;
+    aiStatus.textContent="Written by "+data.model+" · verified free variant";
+  }catch(error){aiStatus.textContent=error.message;aiStatus.classList.add("error")}
+  finally{button.disabled=false;button.textContent="Generate with free model"}
+});
+$("ai-copy").addEventListener("click",()=>copy(aiResult.value,"AI result copied",null));
+$("ai-apply").addEventListener("click",()=>{
+  const text=aiResult.value.trim();if(!text)return;
+  const task=aiTask.value;
+  let target=null;
+  if(task==="Lyrics / current section")target=$(sections[active].key+"lyrics");
+  else if(task==="Suno Styles prompt")target=$("style");
+  else if(task==="Exclude styles")target=$("avoid");
+  if(!target){toast("Review output copied; choose a writing task to insert it into a field.");copy(text,"Review copied",null);return}
+  target.value=text;edited();target.dispatchEvent(new Event("input",{bubbles:true}));
+  aiDialog.close();toast("AI result inserted into "+(task==="Lyrics / current section"?"current section lyrics":task==="Suno Styles prompt"?"Styles":"Exclude styles"));
+});
+
 </script>
 </body></html>
