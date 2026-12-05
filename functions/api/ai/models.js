@@ -1,7 +1,7 @@
 import { getFreeModels, guardRequest, json } from "./_shared.js";
 
 export async function onRequestGet({ request, env }) {
-  const blocked = guardRequest(request, env);
+  const blocked = guardRequest(request);
   if (blocked) return blocked;
   try {
     const models = await getFreeModels(env);
