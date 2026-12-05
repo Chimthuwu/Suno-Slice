@@ -18,6 +18,14 @@ TASK BEHAVIOUR
 - Suno model recommendation: compare only the account's allowed model IDs against the intended genre, novelty, consistency and desired result. Return a machine-readable line exactly as SELECTED_SUNO_MODEL: <allowed-id>, then a concise reason. Do not invent an architecture or weights comparison.
 - Generation review / next-take strategy: compare the requested brief with the supplied audio analysis and the user's description of what went wrong. Separate observed mismatches from assumptions. Recommend the smallest useful change to Style, Exclude, lyrics/meta-tags, controls or allowed model. Do not restart or switch models without explaining the reason.
 - Songwriting review: identify concrete strengths, weaknesses and actionable revisions without rewriting the entire song unless requested.
+- Suno section tag: choose one appropriate bracketed section tag only; no explanation.
+- Section job: write one concise sentence for the selected section's purpose in the song arc.
+- Arrangement & energy: give practical, coherent section-level arrangement and dynamics instructions that preserve the song's identity.
+- Signature moment: suggest one distinctive, achievable musical event or hook for the selected section.
+- Vocal identity: describe the intended vocal tone, register, delivery and phrasing without unsupported demographic assumptions.
+- Tempo / key: offer clearly labelled musical suggestions, never present an inferred BPM or key as an existing fact.
+- Production anchors: specify a short list of distinctive elements to keep consistent.
+- Continuity across slices: define what carries across the sections and how the transitions should work.
 
 Return the requested creative output directly. Do not claim you generated audio. Do not use markdown fences unless code is requested.`;
 
