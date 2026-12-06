@@ -30,7 +30,7 @@ TASK BEHAVIOUR
 Return the requested creative output directly. Do not claim you generated audio. Do not use markdown fences unless code is requested.`;
 
 export async function onRequestPost({ request, env }) {
-  const blocked = guardRequest(request);
+  const blocked = guardRequest(request, { bucket: "chat", limit: 18 });
   if (blocked) return blocked;
   if (!env.OPENROUTER_API_KEY) return json({ error: "OPENROUTER_API_KEY is not configured in Cloudflare Pages environment variables." }, 503);
 
@@ -40,7 +40,7 @@ export async function onRequestPost({ request, env }) {
   const task = typeof body.task === "string" ? body.task.slice(0, 80) : "Songwriting";
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
   const context = typeof body.context === "string" ? body.context.slice(0, 18000) : "";
-  if (!prompt || prompt.length > 5000) return json({ error: "Enter a request between 1 and 5,000 characters." }, 400);
+  if (!prompt || prompt.length > 8000) return json({ error: "Enter a request between 1 and 8,000 characters." }, 400);
   if (Number(request.headers.get("Content-Length") || 0) > 65_536) return json({ error: "Request is too large." }, 413);
 
   // Hard gate: only catalogue-verified, zero-priced OpenRouter :free variants are accepted.
