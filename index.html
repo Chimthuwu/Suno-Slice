@@ -1042,7 +1042,6 @@ function paintPrompt(swap){
     if(fresh)block.body.textContent=text;
     else if(block.text!==text){if(calm.matches)block.body.textContent=text;else mark(block.body,block.text,text)}
     block.text=text;
-    if(n){const space=document.createElement("span");space.className="gap";space.textContent=gap(heading);nodes.push(space)}
     nodes.push(block);
   });
   const blockNodes=nodes.filter(el=>el.className==="block");
