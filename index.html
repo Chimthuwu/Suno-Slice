@@ -426,7 +426,7 @@ body{background:transparent}
       </div>
       <div class="ai-actions"><button type="button" class="btn" id="suno-cloud-recommend" disabled>Recommend Suno model</button><span class="suno-meta">Generation, status and playable clips are in the main Suno output panel.</span></div>
       <p class="suno-status" id="suno-cloud-status" role="status" aria-live="polite">Connect once with Suno OAuth. Your tokens stay in this browser tab and are not stored by Suno Slice.</p>
-       <pre class="suno-result" id="suno-cloud-result">No generation submitted.</pre>
+      <pre class="suno-result" id="suno-cloud-result">No generation submitted.</pre>
     </section>
 
     <details class="suno-local-panel">
@@ -1399,7 +1399,7 @@ async function loadAiModels(){
       const response=await fetch("/api/ai/models",{headers:{Accept:"application/json"}});
       const data=await response.json().catch(()=>({error:"The model service returned an unreadable response ("+response.status+")."}));
       if(!response.ok)throw new Error(data.error||"Could not load free models ("+response.status+").");
-      const models=Array.isArray(data.models)?data.models.filter(model=>typeof model?.id==="string"&&model.id.endsWith(":free")):[];
+      const models=Array.isArray(data.models)?data.models.filter(model=>typeof model?.id==="string"&&model.id.endsWith(":free") ):[];
       if(!models.length)throw new Error("No verified zero-cost free models are currently available.");
       aiModels=models;
       aiModel.replaceChildren(...aiModels.map(model=>new Option((model.name||model.id)+" · FREE",model.id)));
@@ -1596,7 +1596,9 @@ $("suno-generate").addEventListener("click",async()=>{
 const SUNO_CLOUD_AUTH_KEY="suno-slice.official-mcp-session";
 const SUNO_CLOUD_FLOW_KEY="suno-slice.official-mcp-flow";
 const sunoCloudBadge=$("suno-cloud-badge"),sunoCloudStatus=$("suno-cloud-status"),sunoMainStatus=$("suno-main-status"),sunoCloudCredits=$("suno-cloud-credits"),sunoCloudModel=$("suno-cloud-model"),sunoCloudGenerate=$("suno-cloud-generate"),sunoCloudResult=$("suno-cloud-result"),sunoCloudClips=$("suno-cloud-clips");
-function setSunoStatus(message){setSunoStatus(message);sunoMainStatus.textContent=message}
+const sunoStatusMirror=new MutationObserver(()=>{sunoMainStatus.textContent=sunoCloudStatus.textContent});
+sunoStatusMirror.observe(sunoCloudStatus,{childList:true,subtree:true,characterData:true});
+sunoMainStatus.textContent=sunoCloudStatus.textContent;
 let sunoCloudSessionId="",sunoCloudRequestId=0,sunoCloudAllowedModels=[],sunoCloudLastAnalysis=null,sunoCloudToolNames={},sunoCloudAdvancedControls=false;
 function sunoCloudAuth(){try{return JSON.parse(sessionStorage.getItem(SUNO_CLOUD_AUTH_KEY)||"null")}catch{return null}}
 function saveSunoCloudAuth(auth){sessionStorage.setItem(SUNO_CLOUD_AUTH_KEY,JSON.stringify(auth))}
@@ -1698,7 +1700,7 @@ function normaliseSunoModels(value){
 }
 async function initialiseSunoCloud(){
   const auth=sunoCloudAuth();if(!auth?.access_token)throw new Error("Connect your Suno account first.");
-  setSunoStatus("Opening secure Suno MCP session…");
+  sunoCloudStatus.textContent="Opening secure Suno MCP session…";
   const init=await sunoCloudRpc("initialize",{protocolVersion:"2025-03-26",capabilities:{},clientInfo:{name:"Suno Slice",version:"1.0.0"}},{skipRefresh:true});
   if(!init.message?.result)throw new Error("Suno did not complete the MCP handshake.");
   await sunoCloudRpc("notifications/initialized",{}, {notification:true});
@@ -1730,28 +1732,28 @@ async function initialiseSunoCloud(){
   const credits=account.credits_remaining??account.credits??null;
   sunoCloudCredits.textContent=Number.isFinite(Number(credits))?Number(credits)+" credits remaining":(account.plan||"Suno account connected");
   sunoCloudBadge.textContent="Connected";sunoCloudBadge.dataset.connected="true";
-  $("suno-cloud-disconnect").disabled=false;sunoCloudGenerate.disabled=false;sunoCloudGenerate.textContent="Generate in Suno Slice";$("suno-cloud-recommend").disabled=sunoCloudAllowedModels.length<1;
-  setSunoStatus("Connected to your Suno account · "+models.length+" model(s) available. Generation runs through Suno's hosted service."+(sunoCloudAdvancedControls?"":" Advanced slider controls are not included with this account); Suno defaults will be used.");
+  $("suno-cloud-disconnect").disabled=false;sunoCloudGenerate.disabled=false;$("suno-cloud-recommend").disabled=sunoCloudAllowedModels.length<1;
+  sunoCloudStatus.textContent="Connected to your Suno account · "+models.length+" model(s) available. Generation runs through Suno's hosted service."+(sunoCloudAdvancedControls?"":" Advanced slider controls are not included with this account; Suno defaults will be used.");
 }
 async function finishSunoCloudOAuth(params){
   const flow=takeSunoCloudFlow(params.state);
-  if(!flow||params.state!==flow.state){setSunoStatus("Suno's return page could not find the matching sign-in session. This can happen when the browser opens the callback in a separate tab. Start Connect again); the new flow is shared safely across the tabs.";$("suno-cloud-connect").disabled=false;return}
-  if(!params.code&&!params.error){setSunoStatus("Suno returned without an authorization code. Start Connect again.");$("suno-cloud-connect").disabled=false;return}
-  if(flow.iss_required&&params.iss!==flow.issuer){sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);setSunoStatus("Suno authorization issuer validation failed.");$("suno-cloud-connect").disabled=false;return}
-  if(params.iss&&flow.issuer&&params.iss!==flow.issuer){sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);setSunoStatus("Suno authorization issuer did not match.");$("suno-cloud-connect").disabled=false;return}
-  if(params.error){sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);setSunoStatus(params.error_description||params.error);$("suno-cloud-connect").disabled=false;return}
+  if(!flow||params.state!==flow.state){sunoCloudStatus.textContent="Suno's return page could not find the matching sign-in session. This can happen when the browser opens the callback in a separate tab. Start Connect again; the new flow is shared safely across the tabs.";$("suno-cloud-connect").disabled=false;return}
+  if(!params.code&&!params.error){sunoCloudStatus.textContent="Suno returned without an authorization code. Start Connect again.";$("suno-cloud-connect").disabled=false;return}
+  if(flow.iss_required&&params.iss!==flow.issuer){sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);sunoCloudStatus.textContent="Suno authorization issuer validation failed.";$("suno-cloud-connect").disabled=false;return}
+  if(params.iss&&flow.issuer&&params.iss!==flow.issuer){sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);sunoCloudStatus.textContent="Suno authorization issuer did not match.";$("suno-cloud-connect").disabled=false;return}
+  if(params.error){sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);sunoCloudStatus.textContent=params.error_description||params.error;$("suno-cloud-connect").disabled=false;return}
   try{
-    setSunoStatus("Completing Suno authorization…");
+    sunoCloudStatus.textContent="Completing Suno authorization…";
     const token=await sunoCloudToken({grant_type:"authorization_code",client_id:flow.client_id,code:params.code,code_verifier:flow.verifier,redirect_uri:flow.redirect_uri});
     saveSunoCloudAuth({...token,client_id:flow.client_id,expires_at:Date.now()+Math.max(60,Number(token.expires_in)||900)*1000});
     sessionStorage.removeItem(SUNO_CLOUD_FLOW_KEY);
     history.replaceState(null,"",location.pathname+location.hash);
     await initialiseSunoCloud();
-  }catch(error){setSunoStatus("Suno connection failed: "+error.message);$("suno-cloud-connect").disabled=false}
+  }catch(error){sunoCloudStatus.textContent="Suno connection failed: "+error.message;$("suno-cloud-connect").disabled=false}
 }
 $("suno-cloud-connect").addEventListener("click",async()=>{
   const popup=window.open("about:blank","suno-slice-suno-oauth","popup,width=560,height=720");
-  const button=$("suno-cloud-connect");button.disabled=true;setSunoStatus("Preparing secure Suno sign-in…");
+  const button=$("suno-cloud-connect");button.disabled=true;sunoCloudStatus.textContent="Preparing secure Suno sign-in…";
   try{
     const response=await fetch("/api/suno/oauth/start",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
     const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not start Suno sign-in.");
@@ -1763,11 +1765,11 @@ $("suno-cloud-connect").addEventListener("click",async()=>{
     url.searchParams.set("code_challenge",challenge);url.searchParams.set("code_challenge_method","S256");url.searchParams.set("state",state);
     if(data.scope)url.searchParams.set("scope",data.scope);if(data.resource)url.searchParams.set("resource",data.resource);
     if(popup&&sharedFlow)popup.location.href=url.toString();else{if(popup)popup.close();location.href=url.toString()}
-  }catch(error){if(popup)popup.close();setSunoStatus("Could not start Suno sign-in: "+error.message);button.disabled=false}
+  }catch(error){if(popup)popup.close();sunoCloudStatus.textContent="Could not start Suno sign-in: "+error.message;button.disabled=false}
 });
 $("suno-cloud-disconnect").addEventListener("click",clearSunoCloudAuth);
 $("suno-cloud-recommend").addEventListener("click",()=>{
-  if(!sunoCloudAllowedModels.length){setSunoStatus("Connect Suno first to load the models available to your account.");return}
+  if(!sunoCloudAllowedModels.length){sunoCloudStatus.textContent="Connect Suno first to load the models available to your account.";return}
   aiTask.value="Suno model recommendation";
   aiRequest.value="Choose the best Suno model for this song before generation. Compare the song's genre, arrangement, intended novelty, vocal direction and desired consistency against only the models listed for my connected Suno account. Give one selected model using the required SELECTED_SUNO_MODEL line, then explain the trade-off briefly. Do not claim private weights or undocumented architecture.";
   aiDialog.showModal();
@@ -1776,24 +1778,24 @@ $("suno-cloud-recommend").addEventListener("click",()=>{
 $("suno-cloud-generate").addEventListener("click",async()=>{
   const auth=sunoCloudAuth();
   if(!auth?.access_token){
-    setSunoStatus("Connect your Suno account here once. This Generate button stays in the main workspace.");
+    sunoCloudStatus.textContent="Connect your Suno account here once. This Generate button stays in the main workspace.";
     if(!sunoDialog.open)sunoDialog.showModal();
     $("suno-cloud-connect").focus();
     return;
   }
   const model=sunoCloudModel.value;
   if(!model){
-    setSunoStatus("Choose a Suno model in account settings before generating.");
+    sunoCloudStatus.textContent="Choose a Suno model in account settings before generating.";
     if(!sunoDialog.open)sunoDialog.showModal();
     sunoCloudModel.focus();
     return;
   }
   const lyrics=lyricsText(),style=stylesText(),exclude=excludeText();
-  if(lyrics.length>5000||style.length>1000||exclude.length>1000){setSunoStatus("Suno limits: lyrics 5,000 characters); Styles and Exclude 1,000 each.";return}
-  if(!lyrics.trim()&&!style.trim()){setSunoStatus("Add lyrics or a Styles prompt before generating.");return}
-  const auth=sunoCloudAuth();if(!auth?.access_token){setSunoStatus("Connect your Suno account first.");return}
+  if(lyrics.length>5000||style.length>1000||exclude.length>1000){sunoCloudStatus.textContent="Suno limits: lyrics 5,000 characters; Styles and Exclude 1,000 each.";return}
+  if(!lyrics.trim()&&!style.trim()){sunoCloudStatus.textContent="Add lyrics or a Styles prompt before generating.";return}
+  const auth=sunoCloudAuth();if(!auth?.access_token){sunoCloudStatus.textContent="Connect your Suno account first.";return}
   if(!window.confirm("Generate with "+model+" using your Suno credits?\n\nSuno chooses the number of clips returned. This cannot be undone."))return;
-  const button=sunoCloudGenerate;button.disabled=true;button.textContent="Submitting to Suno…";setSunoStatus("Submitting generation request…");sunoCloudResult.textContent="Waiting for Suno…";sunoCloudClips.replaceChildren();
+  const button=sunoCloudGenerate;button.disabled=true;button.textContent="Submitting to Suno…";sunoCloudStatus.textContent="Submitting generation request…";sunoCloudResult.textContent="Waiting for Suno…";sunoCloudClips.replaceChildren();
   const controls={weirdness:Number(val("weirdness"))/100,style_influence:Number(val("style-influence"))/100,variety:Math.max(0,Math.min(4,Math.round(Number(val("variety"))/25)))};
   const args={title:val("title")||"Untitled",model,idempotency_key:crypto.randomUUID()};
   if(sunoCloudAdvancedControls)args.controls=controls;
@@ -1804,10 +1806,10 @@ $("suno-cloud-generate").addEventListener("click",async()=>{
     const payload=created?.data||created?.result||created;
     const ids=Array.isArray(payload?.clip_ids)?payload.clip_ids:(payload?.id?[payload.id]:(payload?.clip_id?[payload.clip_id]:[]));
     sunoCloudResult.textContent=JSON.stringify(created,null,2);
-    if(!ids.length){setSunoStatus("Suno accepted a response, but no clip IDs were readable. Check your Suno library before retrying); do not resubmit blindly.";return}
-    setSunoStatus("Suno accepted the generation · "+ids.length+" clip(s). Waiting for playable audio…");
+    if(!ids.length){sunoCloudStatus.textContent="Suno accepted a response, but no clip IDs were readable. Check your Suno library before retrying; do not resubmit blindly.";return}
+    sunoCloudStatus.textContent="Suno accepted the generation · "+ids.length+" clip(s). Waiting for playable audio…";
     ids.forEach(id=>sunoCloudAddClip(id));
-    pollSunoCloudClips(ids).catch(error=>{setSunoStatus("Generation was submitted, but status checking failed: "+error.message}));
+    pollSunoCloudClips(ids).catch(error=>{sunoCloudStatus.textContent="Generation was submitted, but status checking failed: "+error.message});
   }catch(error){sunoCloudStatus.textContent="Suno generation failed: "+error.message}
   finally{button.disabled=false;button.textContent="Generate in Suno Slice"}
 });
@@ -1844,11 +1846,11 @@ async function pollSunoCloudClips(ids){
     }
     if(pending.size)await new Promise(resolve=>setTimeout(resolve,7000));
   }
-  setSunoStatus(pending.size?"Generation is still processing in Suno. You can keep this tab open); refresh the status later.":"Suno generation results are ready or finished.";
+  sunoCloudStatus.textContent=pending.size?"Generation is still processing in Suno. You can keep this tab open; refresh the status later.":"Suno generation results are ready or finished.";
 }
 window.addEventListener("message",event=>{
   if(event.origin!==location.origin||event.data?.type!=="suno-slice-oauth-callback")return;
-  finishSunoCloudOAuth(event.data).catch(error=>{setSunoStatus(error.message}));
+  finishSunoCloudOAuth(event.data).catch(error=>{sunoCloudStatus.textContent=error.message});
 });
 (function handleSunoOAuthReturn(){
   const params=new URLSearchParams(location.search);
@@ -1864,7 +1866,7 @@ window.addEventListener("message",event=>{
 })();
 try{
   const saved=sunoCloudAuth();
-  if(saved?.access_token){$("suno-cloud-connect").disabled=true;initialiseSunoCloud().catch(error=>{setSunoStatus(error.message);$("suno-cloud-connect").disabled=false})}
+  if(saved?.access_token){$("suno-cloud-connect").disabled=true;initialiseSunoCloud().catch(error=>{sunoCloudStatus.textContent=error.message;$("suno-cloud-connect").disabled=false})}
 }catch(error){console.warn("Suno session restore failed:",error)}
 
 try{
