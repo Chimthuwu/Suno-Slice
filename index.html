@@ -234,7 +234,10 @@ body[data-slice="2"] .thumb{transform:translateX(200%)}
   .prompt{max-height:60vh}
   .field input,.field textarea{font-size:var(--text-base)}
   .preview{scroll-margin-top:8px}
-  .prompt-foot{display:none}
+  .prompt-foot{display:grid;gap:8px;padding:10px 8px 8px}
+  .prompt-foot #suno-cloud-generate{display:block;width:100%;min-height:52px}
+  .prompt-foot #copy,.prompt-foot #copy-open-suno,.prompt-foot>p{display:none}
+  .suno-main-feedback{padding:0 8px 10px;max-height:160px}
   .dock{position:fixed;z-index:30;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:2fr 1fr;gap:8px;padding:8px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius)}
   .toast{bottom:96px}
 }
