@@ -1596,6 +1596,7 @@ const SUNO_CLOUD_AUTH_KEY="suno-slice.official-mcp-session";
 const SUNO_CLOUD_FLOW_KEY="suno-slice.official-mcp-flow";
 const sunoCloudBadge=$("suno-cloud-badge"),sunoCloudStatus=$("suno-cloud-status"),sunoMainStatus=$("suno-main-status"),sunoCloudCredits=$("suno-cloud-credits"),sunoCloudModel=$("suno-cloud-model"),sunoCloudGenerate=$("suno-cloud-generate"),sunoCloudResult=$("suno-cloud-result"),sunoCloudClips=$("suno-cloud-clips");
 const sunoStatusMirror=new MutationObserver(()=>{sunoMainStatus.textContent=sunoCloudStatus.textContent});
+function setSunoCloudStatus(message){sunoCloudStatus.textContent=message;sunoMainStatus.textContent=message;}
 sunoStatusMirror.observe(sunoCloudStatus,{childList:true,subtree:true,characterData:true});
 sunoMainStatus.textContent=sunoCloudStatus.textContent;
 let sunoCloudSessionId="",sunoCloudRequestId=0,sunoCloudAllowedModels=[],sunoCloudLastAnalysis=null,sunoCloudToolNames={},sunoCloudAdvancedControls=false;
@@ -1775,41 +1776,65 @@ $("suno-cloud-recommend").addEventListener("click",()=>{
   if(!aiModels.length)loadAiModels();
 });
 $("suno-cloud-generate").addEventListener("click",async()=>{
-  const auth=sunoCloudAuth();
-  if(!auth?.access_token){
-    sunoCloudStatus.textContent="Connect your Suno account here once. This Generate button stays in the main workspace.";
-    if(!sunoDialog.open)sunoDialog.showModal();
-    $("suno-cloud-connect").focus();
-    return;
-  }
-  const model=sunoCloudModel.value;
-  if(!model){
-    sunoCloudStatus.textContent="Choose a Suno model in account settings before generating.";
-    if(!sunoDialog.open)sunoDialog.showModal();
-    sunoCloudModel.focus();
-    return;
-  }
-  const lyrics=lyricsText(),style=stylesText(),exclude=excludeText();
-  if(lyrics.length>5000||style.length>1000||exclude.length>1000){sunoCloudStatus.textContent="Suno limits: lyrics 5,000 characters; Styles and Exclude 1,000 each.";return}
-  if(!lyrics.trim()&&!style.trim()){sunoCloudStatus.textContent="Add lyrics or a Styles prompt before generating.";return}
-  if(!window.confirm("Generate with "+model+" using your Suno credits?\n\nSuno chooses the number of clips returned. This cannot be undone."))return;
-  const button=sunoCloudGenerate;button.disabled=true;button.textContent="Submitting to Suno…";sunoCloudStatus.textContent="Submitting generation request…";sunoCloudResult.textContent="Waiting for Suno…";sunoCloudClips.replaceChildren();
-  const controls={weirdness:Number(val("weirdness"))/100,style_influence:Number(val("style-influence"))/100,variety:Math.max(0,Math.min(4,Math.round(Number(val("variety"))/25)))};
-  const args={title:val("title")||"Untitled",model,idempotency_key:crypto.randomUUID()};
-  if(sunoCloudAdvancedControls)args.controls=controls;
-  if(lyrics.trim()){args.lyrics=lyrics;if(style.trim())args.style=style;if(exclude.trim())args.negative_style=exclude}
-  else args.description=[style,exclude?"Avoid these sounds: "+exclude:""].filter(Boolean).join(". ");
+  if(sunoCloudGenerate.disabled)return;
+  let submitting=false;
   try{
+    setSunoCloudStatus("Checking your Suno connection…");
+    const auth=sunoCloudAuth();
+    if(!auth?.access_token){
+      setSunoCloudStatus("Connect your Suno account to generate. Sign in below, then return here and press Generate.");
+      if(!sunoDialog.open)sunoDialog.showModal();
+      $("suno-cloud-connect").focus();
+      return;
+    }
+    const model=sunoCloudModel.value;
+    if(!model){
+      setSunoCloudStatus("No Suno model is selected. Choose one in Suno account settings.");
+      if(!sunoDialog.open)sunoDialog.showModal();
+      sunoCloudModel.focus();
+      return;
+    }
+    const lyrics=lyricsText(),style=stylesText(),exclude=excludeText();
+    if(lyrics.length>5000||style.length>1000||exclude.length>1000){
+      setSunoCloudStatus("Cannot generate: lyrics must be 5,000 characters or fewer; Styles and Exclude must each be 1,000 or fewer.");
+      return;
+    }
+    if(!lyrics.trim()&&!style.trim()){
+      setSunoCloudStatus("Nothing to generate yet. Add lyrics or a Styles prompt, then press Generate.");
+      return;
+    }
+    const button=sunoCloudGenerate;
+    button.disabled=true;
+    button.textContent="Submitting to Suno…";
+    submitting=true;
+    setSunoCloudStatus("Sending your song to Suno…");
+    sunoCloudResult.textContent="Waiting for Suno's response…";
+    sunoCloudClips.replaceChildren();
+    const controls={weirdness:Number(val("weirdness"))/100,style_influence:Number(val("style-influence"))/100,variety:Math.max(0,Math.min(4,Math.round(Number(val("variety"))/25)))};
+    const args={title:val("title")||"Untitled",model,idempotency_key:crypto.randomUUID?.()||randomSunoString(16)};
+    if(sunoCloudAdvancedControls)args.controls=controls;
+    if(lyrics.trim()){args.lyrics=lyrics;if(style.trim())args.style=style;if(exclude.trim())args.negative_style=exclude}
+    else args.description=[style,exclude?"Avoid these sounds: "+exclude:""].filter(Boolean).join(". ");
     const created=await sunoCloudTool("audio-create",args);
     const payload=created?.data||created?.result||created;
     const ids=Array.isArray(payload?.clip_ids)?payload.clip_ids:(payload?.id?[payload.id]:(payload?.clip_id?[payload.clip_id]:[]));
     sunoCloudResult.textContent=JSON.stringify(created,null,2);
-    if(!ids.length){sunoCloudStatus.textContent="Suno accepted a response, but no clip IDs were readable. Check your Suno library before retrying; do not resubmit blindly.";return}
-    sunoCloudStatus.textContent="Suno accepted the generation · "+ids.length+" clip(s). Waiting for playable audio…";
+    if(!ids.length){
+      setSunoCloudStatus("Suno responded, but no clip IDs were returned. Check your Suno library before trying again; do not resubmit blindly.");
+      return;
+    }
+    setSunoCloudStatus("Suno accepted your generation · "+ids.length+" clip(s). Waiting for playable audio…");
     ids.forEach(id=>sunoCloudAddClip(id));
-    pollSunoCloudClips(ids).catch(error=>{sunoCloudStatus.textContent="Generation was submitted, but status checking failed: "+error.message});
-  }catch(error){sunoCloudStatus.textContent="Suno generation failed: "+error.message}
-  finally{button.disabled=false;button.textContent="Generate in Suno Slice"}
+    pollSunoCloudClips(ids).catch(error=>setSunoCloudStatus("Generation was submitted, but clip status checking failed: "+error.message));
+  }catch(error){
+    setSunoCloudStatus("Generation failed: "+(error?.message||String(error)));
+    sunoCloudResult.textContent="The request did not complete. See the status message above for the error.";
+  }finally{
+    if(submitting){
+      sunoCloudGenerate.disabled=false;
+      sunoCloudGenerate.textContent="Generate in Suno Slice";
+    }
+  }
 });
 function sunoCloudAddClip(id){
   const card=document.createElement("div");card.className="suno-cloud-clip";card.dataset.clipId=id;
