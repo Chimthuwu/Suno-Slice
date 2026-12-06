@@ -1793,7 +1793,6 @@ $("suno-cloud-generate").addEventListener("click",async()=>{
   const lyrics=lyricsText(),style=stylesText(),exclude=excludeText();
   if(lyrics.length>5000||style.length>1000||exclude.length>1000){sunoCloudStatus.textContent="Suno limits: lyrics 5,000 characters; Styles and Exclude 1,000 each.";return}
   if(!lyrics.trim()&&!style.trim()){sunoCloudStatus.textContent="Add lyrics or a Styles prompt before generating.";return}
-  const auth=sunoCloudAuth();if(!auth?.access_token){sunoCloudStatus.textContent="Connect your Suno account first.";return}
   if(!window.confirm("Generate with "+model+" using your Suno credits?\n\nSuno chooses the number of clips returned. This cannot be undone."))return;
   const button=sunoCloudGenerate;button.disabled=true;button.textContent="Submitting to Suno…";sunoCloudStatus.textContent="Submitting generation request…";sunoCloudResult.textContent="Waiting for Suno…";sunoCloudClips.replaceChildren();
   const controls={weirdness:Number(val("weirdness"))/100,style_influence:Number(val("style-influence"))/100,variety:Math.max(0,Math.min(4,Math.round(Number(val("variety"))/25)))};
