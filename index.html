@@ -1380,23 +1380,46 @@ addEventListener("pageshow",()=>{render();renderProjectPicker()});
 /* Server-side OpenRouter co-writer. Only verified :free model IDs are selectable. */
 const aiDialog=$("ai-dialog"),aiModel=$("ai-model"),aiTask=$("ai-task"),aiRequest=$("ai-request"),aiResult=$("ai-result"),aiStatus=$("ai-status");
 let aiModels=[];
+let aiModelsPromise=null;
 async function loadAiModels(){
+  if(aiModels.length)return aiModels;
+  if(aiModelsPromise)return aiModelsPromise;
+  const previousModel=aiModel.value;
   aiModel.replaceChildren(new Option("Loading free models…",""));
-  try{
-    const response=await fetch("/api/ai/models",{headers:{Accept:"application/json"}});
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||"Could not load free models");
-    aiModels=Array.isArray(data.models)?data.models:[];
-    aiModel.replaceChildren(...aiModels.map(model=>new Option(model.name+" · FREE",model.id)));
-    if(!aiModels.length)aiModel.add(new Option("No free models currently available",""));
-    aiStatus.textContent=aiModels.length+" verified zero-cost models available. Free-tier provider limits apply.";
-  }catch(error){
-    aiModel.replaceChildren(new Option("Free model list unavailable",""));
-    aiStatus.textContent=error.message;
-    aiStatus.classList.add("error");
-  }
+  aiStatus.classList.remove("error");
+  aiModelsPromise=(async()=>{
+    try{
+      const response=await fetch("/api/ai/models",{headers:{Accept:"application/json"}});
+      const data=await response.json().catch(()=>({error:"The model service returned an unreadable response ("+response.status+")."}));
+      if(!response.ok)throw new Error(data.error||"Could not load free models ("+response.status+").");
+      const models=Array.isArray(data.models)?data.models.filter(model=>typeof model?.id==="string"&&model.id.endsWith(":free")):[];
+      if(!models.length)throw new Error("No verified zero-cost free models are currently available.");
+      aiModels=models;
+      aiModel.replaceChildren(...aiModels.map(model=>new Option((model.name||model.id)+" · FREE",model.id)));
+      aiModel.value=aiModels.some(model=>model.id===previousModel)?previousModel:aiModels[0].id;
+      aiStatus.textContent=aiModels.length+" verified zero-cost models available. Free-tier provider limits apply.";
+      aiStatus.classList.remove("error");
+      return aiModels;
+    }catch(error){
+      aiModels=[];
+      aiModel.replaceChildren(new Option("Free model list unavailable",""));
+      aiStatus.textContent=error.message;
+      aiStatus.classList.add("error");
+      throw error;
+    }finally{
+      aiModelsPromise=null;
+    }
+  })();
+  return aiModelsPromise;
 }
-$("ai-open").addEventListener("click",()=>{aiDialog.showModal();if(!aiModels.length)loadAiModels()});
+async function requestAiText(payload){
+  const response=await fetch("/api/ai/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const data=await response.json().catch(()=>({error:"The AI service returned an unreadable response ("+response.status+")."}));
+  if(!response.ok)throw new Error(data.error||"AI request failed ("+response.status+").");
+  if(typeof data.text!=="string"||!data.text.trim())throw new Error("The selected free model returned an empty response.");
+  return {text:data.text.trim(),model:typeof data.model==="string"?data.model:payload.model};
+}
+$("ai-open").addEventListener("click",()=>{aiDialog.showModal();if(!aiModels.length)loadAiModels().catch(()=>{})});
 $("ai-close").addEventListener("click",()=>aiDialog.close());
 aiDialog.addEventListener("click",event=>{if(event.target===aiDialog)aiDialog.close()});
 $("ai-generate").addEventListener("click",async()=>{
@@ -1407,9 +1430,7 @@ $("ai-generate").addEventListener("click",async()=>{
   aiStatus.classList.remove("error");aiStatus.textContent="Sending the current song context to the selected free model…";
   aiResult.value="";$("ai-apply").disabled=true;$("ai-copy").disabled=true;
   try{
-    const response=await fetch("/api/ai/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,task:aiTask.value,prompt:request,context:pack()+"\n\nSUNO ACCOUNT MODELS AVAILABLE: "+(sunoCloudAllowedModels.map(item=>item.id).join(", ")||"Not connected")+"\n\nLATEST SUNO GENERATION ANALYSIS: "+(sunoCloudLastAnalysis?JSON.stringify(sunoCloudLastAnalysis):"No audio analysis available yet.")})});
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||"AI request failed");
+    const data=await requestAiText({model,task:aiTask.value,prompt:request,context:pack()+"\n\nSUNO ACCOUNT MODELS AVAILABLE: "+(sunoCloudAllowedModels.map(item=>item.id).join(", ")||"Not connected")+"\n\nLATEST SUNO GENERATION ANALYSIS: "+(sunoCloudLastAnalysis?JSON.stringify(sunoCloudLastAnalysis):"No audio analysis available yet.")});
     aiResult.value=data.text;$("ai-apply").disabled=false;$("ai-copy").disabled=false;
     aiStatus.textContent="Written by "+data.model+" · verified free variant";
   }catch(error){aiStatus.textContent=error.message;aiStatus.classList.add("error")}
@@ -1456,7 +1477,8 @@ async function runInlineAiWrite(button){
   button.textContent="Writing…";button.setAttribute("aria-busy","true");
   try{
     if(!aiModels.length)await loadAiModels();
-    const model=aiModel.value||aiModels[0]?.id;
+    const selectedModel=aiModels.find(item=>item.id===aiModel.value)||aiModels[0];
+    const model=selectedModel?.id;
     if(!model||!model.endsWith(":free"))throw new Error("No verified free AI model is currently available. Open AI Writer to check the free-model list.");
     const section=sections.find(item=>target.id.startsWith(item.key));
     const sectionIndex=section?sections.indexOf(section):-1;
@@ -1473,11 +1495,8 @@ async function runInlineAiWrite(button){
     ].filter(Boolean).join("\n\n");
     const focusedContext=section?"\n\nFOCUSED SECTION NOTES:\n"+build(sectionIndex):"";
     const context=pack()+focusedContext+"\n\nFIELD BEING EDITED: "+label+" ("+target.id+")";
-    const response=await fetch("/api/ai/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,task:spec.task,prompt,context:""+context+"\n\nSUNO ACCOUNT MODELS AVAILABLE: "+(sunoCloudAllowedModels.map(item=>item.id).join(", ")||"Not connected")+"\n\nLATEST SUNO GENERATION ANALYSIS: "+(sunoCloudLastAnalysis?JSON.stringify(sunoCloudLastAnalysis):"No audio analysis available yet.")})});
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||"AI request failed");
-    const result=String(data.text||"").trim();
-    if(!result)throw new Error("The selected free model returned an empty field.");
+    const data=await requestAiText({model,task:spec.task,prompt,context:context+"\n\nSUNO ACCOUNT MODELS AVAILABLE: "+(sunoCloudAllowedModels.map(item=>item.id).join(", ")||"Not connected")+"\n\nLATEST SUNO GENERATION ANALYSIS: "+(sunoCloudLastAnalysis?JSON.stringify(sunoCloudLastAnalysis):"No audio analysis available yet.")});
+    const result=data.text;
     if(target.value!==originalValue)throw new Error("This field changed while AI was writing. Your newer edit was kept; run AI again to update it.");
     target.value=result;edited();target.focus();
     toast(label+" updated with "+(data.model||"the selected free model"));
