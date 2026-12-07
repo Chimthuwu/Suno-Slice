@@ -399,6 +399,7 @@ body{background:transparent}
 .suno-add{display:flex;gap:8px}
 .suno-add input{flex:1;min-width:0;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--fg);padding:7px 10px;font:12px var(--font-body)}
 </style>
+<link rel="stylesheet" href="stage.css">
 </head>
 <body data-slice="0">
 <canvas id="fluid" aria-hidden="true"></canvas>
@@ -687,8 +688,8 @@ tabs.forEach(t=>{const eq=t.querySelector(".eq");for(let n=0;n<18;n++){const bar
 */
 /* What the playing song is doing right now. Everything stays at zero when nothing plays or Motion is off. */
 const music=(()=>{
-  const state={on:false,bass:0,level:0,beat:0,hit:0,part:0,wave:new Uint8Array(1024)};
-  const sources=new WeakMap(),spectrum=new Uint8Array(512);
+  const state={on:false,bass:0,level:0,beat:0,hit:0,wave:new Uint8Array(1024),spectrum:new Uint8Array(512)};
+  const sources=new WeakMap(),spectrum=state.spectrum;
   let context=null,analyser=null,player=null,frame=0,average=0,lastHit=0;
   function rest(){state.on=false;state.bass=state.level=state.beat=0;document.documentElement.style.removeProperty("--beat")}
   function tick(now){
@@ -700,11 +701,11 @@ const music=(()=>{
     state.beat*=.9;
     if(state.bass>average*1.12&&state.bass>.3&&now-lastHit>240){state.beat=1;state.hit++;lastHit=now}
     average+=(state.bass-average)*.05;
-    state.part=player.duration?Math.min(2,Math.floor(player.currentTime/player.duration*3)):0;
     document.documentElement.style.setProperty("--beat",state.beat.toFixed(3));
     frame=requestAnimationFrame(tick);
   }
   return Object.assign(state,{
+    resume(){context?.resume()},
     /* Call from a click or play event so the browser lets audio start. */
     attach(audio){
       audio.addEventListener("play",()=>{
@@ -993,7 +994,7 @@ void main(){
   function tick(now){
     frame=0;
     const dt=Math.min(.05,(now-last)/1000||.016);last=now;
-    const goal=COLORS[music.on?music.part:active];
+    const goal=COLORS[active];
     if(music.on&&music.hit!==lastHit){
       lastHit=music.hit;
       const r=scope.getBoundingClientRect();
@@ -1927,36 +1928,7 @@ function sunoCloudAddClip(id){
   const title=document.createElement("div");title.className="suno-cloud-clip-title";title.textContent="Suno clip · "+id;
   const status=document.createElement("div");status.className="suno-meta";status.textContent="Queued";
   card.append(title,status);sunoCloudClips.append(card);
-}
-function sunoCloudClipControls(card,id,clip){
-  const status=card.querySelector(".suno-meta");
-  if(/^https:\/\//i.test(clip.cover_image_url||"")){const cover=document.createElement("img");cover.src=clip.cover_image_url;cover.alt="";card.prepend(cover)}
-  const row=document.createElement("div");row.className="ai-actions";
-  const button=text=>{const b=document.createElement("button");b.type="button";b.className="btn";b.textContent=text;row.append(b);return b};
-  const play=button("▶ Play"),download=button("Download MP3");
-  const link=document.createElement("a");link.href="https://suno.com/song/"+id;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open on Suno";row.append(link);
-  card.append(row);
-  let loaded=null;
-  /* One fetch per song, shared by Play and Download. */
-  const load=()=>loaded||(loaded=sunoCloudSongFile(id,status).catch(error=>{loaded=null;throw error}));
-  const run=async(control,action)=>{
-    control.disabled=true;
-    try{await action(await load())}
-    catch(error){status.textContent=error.message}
-    control.disabled=false;
-  };
-  play.addEventListener("click",()=>run(play,async file=>{
-    let audio=card.querySelector("audio");
-    if(!audio){audio=document.createElement("audio");audio.controls=true;audio.src=URL.createObjectURL(file);music.attach(audio);card.append(audio)}
-    play.hidden=true;status.textContent="";
-    await audio.play().catch(()=>{status.textContent="Loaded. Press play on the player."});
-  }));
-  download.addEventListener("click",()=>run(download,file=>{
-    const save=document.createElement("a");save.href=URL.createObjectURL(file);
-    save.download=(clip.title||"suno-song").replace(/[\\/:*?"<>|]+/g,"-")+".mp3";
-    document.body.append(save);save.click();save.remove();
-    status.textContent="Download started.";
-  }));
+  stage.remember({id});
 }
 async function sunoCloudSongFile(id,status){
   status.textContent="Loading song…";
@@ -1997,7 +1969,7 @@ async function pollSunoCloudClips(ids){
         if(card){
           const status=card.querySelector(".suno-meta");status.textContent=clip.status||"Processing";
           if(clip.title)card.querySelector(".suno-cloud-clip-title").textContent=clip.title;
-          if(clip.status==="complete"&&!card.querySelector(".ai-actions"))sunoCloudClipControls(card,id,clip);
+          if(clip.status==="complete"&&!card.querySelector(".ai-actions"))stage.cardControls(card,id,clip);
           if(clip.status==="complete"||clip.status==="error"||clip.status==="failed")pending.delete(id);
         }
         if(clip.status==="complete"||clip.status==="error"||clip.status==="failed"){
@@ -2040,4 +2012,5 @@ try{
 }
 
 </script>
+<script src="stage.js"></script>
 </body></html>
