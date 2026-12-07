@@ -1970,7 +1970,11 @@ async function sunoCloudSongFile(id,status){
       return response.blob();
     }
     if(result?.status==="requires_credit"){
-      if(!window.confirm("Loading this song uses one of your Suno download credits. Continue?"))throw new Error("Cancelled. No download credit was used.");
+      if(localStorage.getItem("suno-slice.use-download-credits")!=="yes"){
+        if(!window.confirm("Playing or downloading a new song can use one of your Suno download credits.\n\nPress OK to allow this. You won't be asked again on this browser."))throw new Error("Cancelled. No download credit was used.");
+        localStorage.setItem("suno-slice.use-download-credits","yes");
+      }
+      status.textContent="Loading song (uses a download credit)…";
       confirmed=true;
     }else if(result?.status!=="processing")throw new Error("Suno did not return the song: "+JSON.stringify(result).slice(0,300));
   }
