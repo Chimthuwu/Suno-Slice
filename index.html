@@ -188,7 +188,7 @@ body[data-slice="2"] .thumb{transform:translateX(200%)}
 .prompt>span{display:inline-block;width:100%}
 .prompt-foot{padding:12px;border-top:1px solid var(--border);display:grid;gap:8px}
 .prompt-foot .btn.primary{min-height:52px;font-size:var(--text-base)}
-.suno-main-feedback{display:grid;gap:8px;padding:0 12px 12px;max-height:190px;overflow:auto}
+.suno-main-feedback{display:grid;gap:8px;padding:0 12px 12px;max-height:340px;overflow:auto}
 .suno-main-status{font-size:11px;line-height:1.4;color:var(--fg-subtle)}
 .prompt-foot p{font-size:var(--text-xs);color:var(--fg-subtle);text-align:center}
 .dock{display:none}
@@ -391,6 +391,12 @@ body{background:transparent}
 .suno-cloud-clip-title{font-size:.85rem;font-weight:650}
 .suno-cloud-clip audio{width:100%;height:36px}
 .suno-cloud-clip a{font-size:.8rem;color:var(--accent,#8bded2)}
+.panel{scale:calc(1 + var(--beat,0)*.006)}
+#scope,.logo svg{scale:calc(1 + var(--beat,0)*.12)}
+.suno-cloud-clip img{width:56px;height:56px;border-radius:8px;object-fit:cover;scale:calc(1 + var(--beat,0)*.12)}
+.suno-cloud-clip .ai-actions{flex-wrap:wrap}
+.suno-add{display:flex;gap:8px}
+.suno-add input{flex:1;min-width:0;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--fg);padding:7px 10px;font:12px var(--font-body)}
 </style>
 </head>
 <body data-slice="0">
@@ -549,6 +555,7 @@ body{background:transparent}
       </div>
       <div class="suno-main-feedback">
         <p class="suno-main-status" id="suno-main-status" role="status" aria-live="polite">Connect your Suno account once, then generate directly from here.</p>
+        <div class="suno-add"><input id="suno-add-link" type="text" aria-label="Suno song link" placeholder="Paste a suno.com song link to play it here"><button type="button" class="btn" id="suno-add">Add</button></div>
         <div class="suno-cloud-clips" id="suno-cloud-clips"></div>
       </div>
     </aside>
@@ -565,7 +572,7 @@ const sections=[
 ];
 const tabs=[...document.querySelectorAll(".tab")];
 const slices=[...document.querySelectorAll(".slice")];
-const fields=[...document.querySelectorAll('input:not([type="file"]),textarea'),$("model"),$("vocal-mode")];
+const fields=[...document.querySelectorAll('input:not([type="file"]):not(#suno-add-link),textarea'),$("model"),$("vocal-mode")];
 /* Motion is on at every load. The Motion button switches it off for the current page only. */
 let motionOn=true;
 const calm={get matches(){return !motionOn}};
@@ -677,6 +684,38 @@ tabs.forEach(t=>{const eq=t.querySelector(".eq");for(let n=0;n<18;n++){const bar
   Uniforms: uRes, uTime, uRot, uPull (per wedge), uSeed (per wedge), uPointer, uPulse, uReveal.
   Pauses off-screen, caps pixel ratio at 2, renders single frames for reduced motion.
 */
+/* What the playing song is doing right now. Everything stays at zero when nothing plays or Motion is off. */
+const music=(()=>{
+  const state={on:false,bass:0,level:0,beat:0,hit:0,part:0,wave:new Uint8Array(1024)};
+  const sources=new WeakMap(),spectrum=new Uint8Array(512);
+  let context=null,analyser=null,player=null,frame=0,average=0,lastHit=0;
+  function rest(){state.on=false;state.bass=state.level=state.beat=0;document.documentElement.style.removeProperty("--beat")}
+  function tick(now){
+    frame=0;
+    if(!player||player.paused||player.ended||!motionOn){rest();if(player&&!player.paused&&!player.ended)frame=requestAnimationFrame(tick);return}
+    analyser.getByteFrequencyData(spectrum);analyser.getByteTimeDomainData(state.wave);
+    const mean=(from,to)=>{let sum=0;for(let i=from;i<to;i++)sum+=spectrum[i];return sum/(to-from)/255};
+    state.on=true;state.bass=mean(1,5);state.level=mean(1,200);
+    state.beat*=.9;
+    if(state.bass>average*1.12&&state.bass>.3&&now-lastHit>240){state.beat=1;state.hit++;lastHit=now}
+    average+=(state.bass-average)*.05;
+    state.part=player.duration?Math.min(2,Math.floor(player.currentTime/player.duration*3)):0;
+    document.documentElement.style.setProperty("--beat",state.beat.toFixed(3));
+    frame=requestAnimationFrame(tick);
+  }
+  return Object.assign(state,{
+    /* Call from a click or play event so the browser lets audio start. */
+    attach(audio){
+      audio.addEventListener("play",()=>{
+        if(!context){context=new AudioContext();analyser=context.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.6;analyser.connect(context.destination)}
+        if(!sources.has(audio)){const source=context.createMediaElementSource(audio);source.connect(analyser);sources.set(audio,source)}
+        context.resume();
+        document.querySelectorAll("audio").forEach(other=>{if(other!==audio)other.pause()});
+        player=audio;if(!frame)frame=requestAnimationFrame(tick);
+      });
+    }
+  });
+})();
 const disc=(()=>{
   const el=$("disc"),canvas=$("gl"),TAU=Math.PI*2,W=TAU/3;
   const gl=canvas.getContext("webgl",{premultipliedAlpha:true,antialias:false});
@@ -691,7 +730,7 @@ const disc=(()=>{
   let program,loc={},frame=0,visible=true,last=0,drag=null;
   const vertex="attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
   const fragment=`precision highp float;
-uniform vec2 uRes,uPointer;uniform float uTime,uRot,uPulse,uReveal;uniform vec3 uPull,uSeed;
+uniform vec2 uRes,uPointer;uniform float uTime,uRot,uPulse,uReveal,uBass,uBeat;uniform vec3 uPull,uSeed;
 const float TAU=6.2831853,W=2.0943951,R=.76,IN=.19;
 vec3 tint(int i){return i==0?vec3(.24,.96,.77):i==1?vec3(1.,.74,.24):vec3(1.,.36,.58);}
 float hash(float n){return fract(sin(n*91.3458)*47453.5453);}
@@ -720,6 +759,7 @@ void main(){
     float k=floor(t*34.);
     float wob=.86+.14*sin(uTime*(2.2+pull*2.)+k*.9+fi*2.);
     float h=arc(i,(k+.5)/34.)*(.35+.65*hash(k+seed))*wob;
+    h*=1.+uBass*.7+uBeat*.35;
     float age=uTime-uPulse;
     if(age>0.&&age<1.)h*=1.+.5*pull*exp(-pow((r-.2-age*.8)*9.,2.))*(1.-age);
     float bar=smoothstep(.5,.34,abs(fract(t*34.)-.5));
@@ -749,7 +789,7 @@ void main(){
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     const a=gl.getAttribLocation(program,"p");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-    for(const n of ["uRes","uTime","uRot","uPull","uSeed","uPointer","uPulse","uReveal"])loc[n]=gl.getUniformLocation(program,n);
+    for(const n of ["uRes","uTime","uRot","uPull","uSeed","uPointer","uPulse","uReveal","uBass","uBeat"])loc[n]=gl.getUniformLocation(program,n);
     return true;
   }
   let ready=setup();
@@ -766,7 +806,7 @@ void main(){
       gl.viewport(0,0,size,size);
       gl.uniform2f(loc.uRes,size,size);gl.uniform1f(loc.uTime,calm.matches?0:now/1000);
       gl.uniform1f(loc.uRot,rot);gl.uniform3fv(loc.uPull,state.pull);gl.uniform3fv(loc.uSeed,state.seed);
-      gl.uniform2fv(loc.uPointer,state.pointer);gl.uniform1f(loc.uPulse,calm.matches?-1e4:state.pulse/1000);gl.uniform1f(loc.uReveal,eased);
+      gl.uniform2fv(loc.uPointer,state.pointer);gl.uniform1f(loc.uPulse,calm.matches?-1e4:state.pulse/1000);gl.uniform1f(loc.uReveal,eased);gl.uniform1f(loc.uBass,music.bass);gl.uniform1f(loc.uBeat,music.beat);
       gl.drawArrays(gl.TRIANGLES,0,3);
     }else if(flat){
       const c=size/2;flat.clearRect(0,0,size,size);
@@ -826,7 +866,7 @@ const life=(()=>{
   const color=COLORS[0].slice();
   const back=$("fluid"),over=$("fx"),scope=$("scope"),o=over.getContext("2d"),sc=scope.getContext("2d");
   const gl=back.getContext("webgl",{antialias:false,alpha:false});
-  let loc=null,frame=0,energy=0,last=0,nextDrift=0,lastComet=0;
+  let loc=null,frame=0,energy=0,last=0,nextDrift=0,lastComet=0,lastHit=0;
   const pointer=[.7,.5],aim=[.7,.5],parts=[],comets=[];
   if(gl){
     const make=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s};
@@ -868,7 +908,7 @@ void main(){
     size(back,innerWidth*.4,innerHeight*.4);
     gl.viewport(0,0,back.width,back.height);
     gl.uniform2f(loc.uRes,back.width,back.height);gl.uniform2fv(loc.uPointer,pointer);
-    gl.uniform1f(loc.uTime,now/1000);gl.uniform1f(loc.uEnergy,energy);
+    gl.uniform1f(loc.uTime,now/1000);gl.uniform1f(loc.uEnergy,Math.max(energy,music.level+music.beat*.8));
     gl.uniform3f(loc.uColor,color[0]/255,color[1]/255,color[2]/255);
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
@@ -880,7 +920,7 @@ void main(){
       sc.beginPath();
       for(let x=0;x<=w;x+=4){
         const t=x/w,env=Math.max(.05,arcs[active](t))*Math.sin(Math.PI*t);
-        const y=h/2+env*amp*(14+energy*14)*(Math.sin(t*(21+layer*9)-now/(210+layer*90))*.7+Math.sin(t*(47-layer*6)+now/160)*.3);
+        const y=music.on?h/2+(music.wave[Math.floor(t*1023)]-128)/128*h*.9*amp:h/2+env*amp*(14+energy*14)*(Math.sin(t*(21+layer*9)-now/(210+layer*90))*.7+Math.sin(t*(47-layer*6)+now/160)*.3);
         x?sc.lineTo(x,y):sc.moveTo(x,y);
       }
       sc.strokeStyle=rgb(alpha);sc.lineWidth=width;sc.stroke();
@@ -952,7 +992,13 @@ void main(){
   function tick(now){
     frame=0;
     const dt=Math.min(.05,(now-last)/1000||.016);last=now;
-    const goal=COLORS[active];
+    const goal=COLORS[music.on?music.part:active];
+    if(music.on&&music.hit!==lastHit){
+      lastHit=music.hit;
+      const r=scope.getBoundingClientRect();
+      burst(Math.random()*innerWidth,Math.random()*innerHeight,10,120+music.bass*200);
+      if(r.width)burst(r.left+Math.random()*r.width,r.top+r.height/2,8,160);
+    }
     for(let i=0;i<3;i++)color[i]=calm.matches?goal[i]:color[i]+(goal[i]-color[i])*Math.min(1,dt*5);
     energy=calm.matches?0:energy*Math.pow(.15,dt);
     for(let i=0;i<2;i++)pointer[i]+=(aim[i]-pointer[i])*Math.min(1,dt*3);
@@ -1881,6 +1927,52 @@ function sunoCloudAddClip(id){
   const status=document.createElement("div");status.className="suno-meta";status.textContent="Queued";
   card.append(title,status);sunoCloudClips.append(card);
 }
+function sunoCloudClipControls(card,id,clip){
+  const status=card.querySelector(".suno-meta");
+  if(/^https:\/\//i.test(clip.cover_image_url||"")){const cover=document.createElement("img");cover.src=clip.cover_image_url;cover.alt="";card.prepend(cover)}
+  const row=document.createElement("div");row.className="ai-actions";
+  const button=text=>{const b=document.createElement("button");b.type="button";b.className="btn";b.textContent=text;row.append(b);return b};
+  const play=button("▶ Play"),download=button("Download MP3");
+  const link=document.createElement("a");link.href="https://suno.com/song/"+id;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open on Suno";row.append(link);
+  card.append(row);
+  play.addEventListener("click",async()=>{
+    play.disabled=true;play.textContent="Loading…";
+    try{
+      if((sunoCloudAuth()?.expires_at||0)<Date.now()+45000)await refreshSunoCloudToken();
+      const response=await fetch("/api/suno/stream",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({access_token:sunoCloudAuth()?.access_token,id})});
+      if(!response.ok)throw new Error((await response.json().catch(()=>({}))).error||"Could not load the audio.");
+      const audio=document.createElement("audio");audio.controls=true;audio.src=URL.createObjectURL(await response.blob());
+      music.attach(audio);card.append(audio);play.remove();
+      await audio.play().catch(()=>{status.textContent="Loaded. Press play on the player."});
+    }catch(error){status.textContent=error.message;play.disabled=false;play.textContent="▶ Play"}
+  });
+  download.addEventListener("click",async()=>{
+    download.disabled=true;status.textContent="Preparing download…";
+    try{
+      let confirmed=false;
+      for(let attempt=0;attempt<4;attempt++){
+        const result=await sunoCloudTool("audio-download",{id,format:"mp3",...(confirmed?{confirm:true}:{})});
+        if(/^https:\/\//i.test(result?.url||"")){
+          const save=document.createElement("a");save.href=result.url;save.rel="noopener";save.download="";document.body.append(save);save.click();save.remove();
+          status.textContent="Download started.";return;
+        }
+        if(result?.status==="requires_credit"){
+          if(!window.confirm("Downloading this song uses one of your Suno download credits. Continue?")){status.textContent="Download cancelled.";return}
+          confirmed=true;
+        }else if(result?.status!=="processing")throw new Error("Suno did not return a download link: "+JSON.stringify(result).slice(0,300));
+      }
+      status.textContent="Suno is still preparing the file. Try Download again shortly.";
+    }catch(error){status.textContent=error.message}
+    finally{download.disabled=false}
+  });
+}
+$("suno-add").addEventListener("click",()=>{
+  const id=$("suno-add-link").value.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)?.[0];
+  if(!id){setSunoCloudStatus("Paste a song link like https://suno.com/song/…");return}
+  if(!sunoCloudAuth()?.access_token){setSunoCloudStatus("Connect your Suno account first.");return}
+  if(![...sunoCloudClips.children].some(card=>card.dataset.clipId===id)){sunoCloudAddClip(id);pollSunoCloudClips([id]).catch(error=>setSunoCloudStatus(error.message))}
+  $("suno-add-link").value="";
+});
 async function pollSunoCloudClips(ids){
   const pending=new Set(ids);
   for(let attempt=0;attempt<24&&pending.size;attempt++){
@@ -1891,12 +1983,8 @@ async function pollSunoCloudClips(ids){
         if(card){
           const status=card.querySelector(".suno-meta");status.textContent=clip.status||"Processing";
           if(clip.title)card.querySelector(".suno-cloud-clip-title").textContent=clip.title;
-          const audioUrl=clip.song_url||clip.audio_url||clip.url;
-          if(audioUrl&&/^https:\/\//i.test(audioUrl)&&!card.querySelector("audio")){
-            const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=audioUrl;card.append(audio);
-            const link=document.createElement("a");link.href=audioUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open audio";card.append(link);
-          }
-              if(clip.status==="complete"||clip.status==="error"||clip.status==="failed")pending.delete(id);
+          if(clip.status==="complete"&&!card.querySelector(".ai-actions"))sunoCloudClipControls(card,id,clip);
+          if(clip.status==="complete"||clip.status==="error"||clip.status==="failed")pending.delete(id);
         }
         if(clip.status==="complete"||clip.status==="error"||clip.status==="failed"){
           pending.delete(id);

@@ -12,7 +12,8 @@ const ALLOWED_TOOLS = new Set([
   "account-me", "account_me",
   "audio-create", "audio_create",
   "audio-retrieve", "audio_retrieve",
-  "audio-analysis", "audio_analysis"
+  "audio-analysis", "audio_analysis",
+  "audio-download", "audio_download"
 ]);
 const MCP_PROTOCOL_VERSION = "2025-03-26";
 
