@@ -278,7 +278,7 @@ const stage=(()=>{
     const {spectrum,wave,bass,level,beat}=music,cx=w/2,cy=h/2,unit=Math.min(w,h);
     const live=music.on;
     if(scene!==active){
-      scene=active;sceneName.textContent=(active+1)+" · "+names[active];
+      scene=active;sceneName.textContent=names[active];
       g.globalCompositeOperation="source-over";g.clearRect(0,0,w,h);
     }
     /* Fade the last frame instead of clearing it, which leaves trails. */
