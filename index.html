@@ -1722,7 +1722,7 @@ function sunoToolValue(result){
 async function sunoCloudTool(name,args={}){
   const actualName=sunoCloudToolNames[name]||name;
   const response=await sunoCloudRpc("tools/call",{name:actualName,arguments:args});
-  if(response.message?.result?.isError)throw new Error(sunoToolValue(response.message.result)?.text||"Suno rejected the tool request.");
+  if(response.message?.result?.isError)throw new Error("Suno rejected the request: "+((response.message.result.content||[]).map(item=>item.text).filter(Boolean).join(" ")||JSON.stringify(response.message.result)).slice(0,600));
   return sunoToolValue(response.message?.result);
 }
 function normaliseSunoModels(value){
