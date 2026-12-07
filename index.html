@@ -601,17 +601,40 @@ function lyricsText(){
     return [tag,val(s.key+"lyrics")].filter(Boolean).join("\n");
   }).filter(Boolean).join("\n\n");
 }
-function stylesText(){
-  const arc=sections.map(s=>{
-    const notes=[line("Purpose: ",s.key+"purpose"),line("Arrangement: ",s.key+"arr"),line("Signature moment: ",s.key+"moment")].filter(Boolean);
-    return notes.length?s.label+": "+notes.join("; "):"";
-  }).filter(Boolean).join(" | ");
-  return [val("style"),line("Lead vocal: ","voice"),line("Tempo / key: ","bpm"),line("Production anchors: ","anchors"),arc,line("Continuity: ","continuity")].filter(Boolean).join(", ");
+const LIMITS={Lyrics:5000,Styles:1000,Exclude:1000};
+/* Shared sound is always kept. Slice notes are added while they fit: every purpose first, then arrangements, then moments. */
+function fitStyles(){
+  const head=[val("style"),line("Lead vocal: ","voice"),line("Tempo / key: ","bpm"),line("Production anchors: ","anchors")];
+  const tail=line("Continuity: ","continuity");
+  const kept=sections.map(()=>[]),omitted=[];
+  const compose=()=>{
+    const arc=sections.map((s,i)=>{const notes=kept[i].filter(Boolean);return notes.length?s.label+": "+notes.join("; "):""}).filter(Boolean).join(" | ");
+    return [...head,arc,tail].filter(Boolean).join(", ");
+  };
+  [["Purpose","purpose"],["Arrangement","arr"],["Signature moment","moment"]].forEach(([name,id],n)=>sections.forEach((s,i)=>{
+    const note=line(name+": ",s.key+id);
+    if(!note)return;
+    kept[i][n]=note;
+    if(compose().length>LIMITS.Styles){delete kept[i][n];omitted.push(s.label+" "+name.toLowerCase())}
+  }));
+  return {text:compose(),omitted};
+}
+const stylesText=()=>fitStyles().text;
+function limitError(){
+  const over=[["Lyrics",lyricsText()],["Styles",stylesText()],["Exclude",excludeText()]]
+    .filter(([name,text])=>text.length>LIMITS[name])
+    .map(([name,text])=>name+" is "+text.length+" of "+LIMITS[name]+" characters");
+  return over.length?over.join("; ")+". Shorten and try again.":"";
 }
 function excludeText(){return val("avoid")}
 function outputBlocks(){
   if(outputMode==="lyrics")return sections.map(s=>[(s.label+" · "+(val(s.key+"tag")||defaultTags[s.key]||"[Section]")),val(s.key+"lyrics")]);
-  if(outputMode==="styles")return [["STYLES",stylesText()||"Describe the genre, sound and production in Shared sound."]];
+  if(outputMode==="styles"){
+    const {text,omitted}=fitStyles();
+    const shown=[["STYLES",text||"Describe the genre, sound and production in Shared sound."]];
+    if(omitted.length)shown.push(["LEFT OUT TO FIT 1,000 CHARACTERS (not sent)",omitted.join("\n")]);
+    return shown;
+  }
   return [["EXCLUDE STYLES",excludeText()||"No exclusions added."]];
 }
 const build=i=>blocks(i).map(([heading,body],n)=>(n?(heading==="CORE SONIC IDENTITY"?"\n":"\n\n"):"")+[heading,body].filter(Boolean).join("\n")).join("");
@@ -1557,7 +1580,7 @@ $("suno-connect").addEventListener("click",async()=>{
 $("suno-generate").addEventListener("click",async()=>{
   if(!sunoConnected||!sunoModel.value)return;
   const lyrics=lyricsText(),style=stylesText(),exclude=excludeText();
-  if(lyrics.length>5000||style.length>1000||exclude.length>1000){sunoStatus.textContent="Suno limits: lyrics 5,000 characters, Styles 1,000, Exclude 1,000. Shorten the relevant field before generating.";return}
+  if(limitError()){sunoStatus.textContent=limitError();return}
   if(!lyrics.trim()&&!style.trim()){sunoStatus.textContent="Add lyrics or a musical description before generating.";return}
   const credits=sunoCredits.textContent||"your Suno balance";
   if(!window.confirm("Generate this song using "+sunoModel.value+"?\n\nThis uses "+credits+". Suno may create multiple clips per request. This cannot be undone."))return;
@@ -1795,8 +1818,8 @@ $("suno-cloud-generate").addEventListener("click",async()=>{
       return;
     }
     const lyrics=lyricsText(),style=stylesText(),exclude=excludeText();
-    if(lyrics.length>5000||style.length>1000||exclude.length>1000){
-      setSunoCloudStatus("Cannot generate: lyrics must be 5,000 characters or fewer; Styles and Exclude must each be 1,000 or fewer.");
+    if(limitError()){
+      setSunoCloudStatus("Cannot generate: "+limitError());
       return;
     }
     if(!lyrics.trim()&&!style.trim()){
