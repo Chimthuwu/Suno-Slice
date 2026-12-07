@@ -108,13 +108,15 @@ const stage=(()=>{
   const canvas=make("canvas"),g=canvas.getContext("2d");
   const slot=make("div",{className:"show-disc"});
   const stageTitle=make("h2",{className:"show-title"});
+  const sceneName=make("p",{className:"show-scene"});
+  sceneName.setAttribute("role","status");
   const toggle=button("❚❚",()=>audio.paused?audio.play():audio.pause(),{ariaLabel:"Play or pause"});
   const seek=make("input",{type:"range",min:0,max:1000,value:0,className:"show-seek",ariaLabel:"Seek"});
   const time=make("span",{className:"show-time",textContent:"0:00"});
   const mute=button("🔊",()=>audio.muted=!audio.muted,{ariaLabel:"Mute"});
   const volume=make("input",{type:"range",min:0,max:1,step:.01,value:1,className:"show-volume",ariaLabel:"Volume"});
   const back=button("Return to Studio →",()=>close(),{className:"btn show-back"});
-  const root=make("div",{className:"show",hidden:true},canvas,stageTitle,back,slot,
+  const root=make("div",{className:"show",hidden:true},canvas,stageTitle,sceneName,back,slot,
     make("div",{className:"show-transport"},toggle,seek,time,mute,volume));
   document.body.append(root);
   seek.addEventListener("input",()=>{if(audio.duration)audio.currentTime=seek.value/1000*audio.duration});
@@ -129,43 +131,11 @@ const stage=(()=>{
   audio.addEventListener("pause",()=>toggle.textContent="▶");
   audio.addEventListener("volumechange",()=>{mute.textContent=audio.muted||!audio.volume?"🔇":"🔊";volume.value=audio.volume});
 
-  const discElement=$("disc"),discHome=document.createComment("disc");
-  let frame=0,spin=0,hue=160,rings=[],lastHit=0;
-  function open(){
-    if(!root.hidden)return;
-    drawer.hidden=true;
-    discElement.before(discHome);slot.append(discElement);
-    root.hidden=false;document.body.classList.add("showing");
-    g.clearRect(0,0,canvas.width,canvas.height);
-    frame=requestAnimationFrame(draw);
-    back.focus();
-  }
-  function close(){
-    cancelAnimationFrame(frame);
-    discHome.replaceWith(discElement);
-    root.hidden=true;document.body.classList.remove("showing");
-  }
-  addEventListener("keydown",e=>{if(e.key==="Escape"&&!root.hidden)close()});
-
-  const color=(offset,alpha,light=62)=>"hsla("+((hue+offset)%360)+",95%,"+light+"%,"+alpha+")";
-  function draw(){
-    frame=requestAnimationFrame(draw);
-    const w=innerWidth,h=innerHeight;
-    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-    const {spectrum,wave,bass,level,beat}=music,cx=w/2,cy=h/2,unit=Math.min(w,h);
-    const live=music.on;
-    /* Fade the last frame instead of clearing it, which leaves trails. */
-    g.globalCompositeOperation="source-over";
-    g.fillStyle="rgba(5,4,12,"+(live?.22:1)+")";g.fillRect(0,0,w,h);
-    if(!live)return;
-    hue=(hue+.25+level*1.2+(music.hit!==lastHit?28:0))%360;
-    spin+=.002+level*.012;
-    if(music.hit!==lastHit){lastHit=music.hit;rings.push({r:unit*.2,a:.8,o:(music.hit%3)*120})}
-    const glow=g.createRadialGradient(cx,cy,0,cx,cy,Math.max(w,h)*.7);
-    glow.addColorStop(0,color(0,.10+beat*.10,45));glow.addColorStop(.5,color(120,.05+bass*.06,35));glow.addColorStop(1,"transparent");
-    g.fillStyle=glow;g.fillRect(0,0,w,h);
-    g.globalCompositeOperation="lighter";
-
+  /* One visualiser per disc slice. */
+  const names=["Kaleidoscope","Warp tunnel","Wave ocean"];
+  const stars=Array.from({length:140},()=>({x:Math.random(),y:Math.random(),bin:Math.floor(Math.random()*200)}));
+  function kaleidoscope(w,h,cx,cy,unit){
+    const {spectrum,wave,bass,level,beat}=music;
     /* Kaleidoscope: one slice of spectrum and waveform, mirrored around the centre. */
     const slices=12,step=Math.PI*2/slices,reach=Math.hypot(w,h)/2;
     for(let s=0;s<slices;s++){
@@ -220,6 +190,110 @@ const stage=(()=>{
       }
       g.strokeStyle=color(offset,.55);g.lineWidth=1.5+beat*3;g.stroke();
     });
+  }
+  function tunnel(w,h,cx,cy,unit){
+    const {spectrum,wave,bass,level,beat}=music,reach=Math.hypot(w,h)/2;
+    /* Rings of polygons flying towards the viewer, bent by the spectrum. */
+    travel=(travel+.003+level*.016+beat*.006)%1;
+    for(let n=0;n<16;n++){
+      const depth=(n/16+travel)%1,r=unit*.2+depth*depth*reach,sides=6;
+      g.beginPath();
+      for(let i=0;i<=sides*8;i++){
+        const a=i/(sides*8)*Math.PI*2+spin*(n%2?1.6:-1.6)+depth*2;
+        const flat=Math.cos(Math.PI/sides)/Math.cos((a-spin)%(Math.PI*2/sides)-Math.PI/sides);
+        const rr=r*(.85+.15*Math.abs(flat))*(1+spectrum[3+(i%24)*5]/255*.22*depth);
+        i?g.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr):g.moveTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);
+      }
+      g.strokeStyle=color(n*22,depth*(.4+level));g.lineWidth=1+depth*5+beat*3;g.stroke();
+    }
+    /* Light beams, one per frequency band. */
+    for(let i=0;i<48;i++){
+      const v=spectrum[2+i*4]/255,a=i/48*Math.PI*2-spin*3;
+      if(v<.25)continue;
+      g.strokeStyle=color(180+i*4,v*v*.55);g.lineWidth=v*unit*.012;
+      g.beginPath();g.moveTo(cx+Math.cos(a)*unit*.24,cy+Math.sin(a)*unit*.24);g.lineTo(cx+Math.cos(a)*(unit*.24+v*v*reach),cy+Math.sin(a)*(unit*.24+v*v*reach));g.stroke();
+    }
+    g.beginPath();
+    for(let i=0;i<=256;i++){
+      const a=i/256*Math.PI*2,r=unit*.27+(wave[(i%256)*4]-128)/128*unit*.14;
+      i?g.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r):g.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);
+    }
+    g.strokeStyle=color(60,.9,72);g.lineWidth=2.5;g.stroke();
+  }
+  function ocean(w,h,cx,cy,unit){
+    const {spectrum,wave,bass,level,beat}=music;
+    stars.forEach(star=>{
+      const v=spectrum[star.bin]/255;
+      star.x=(star.x+.0004+level*.003)%1;
+      g.fillStyle=color(star.bin,v);g.beginPath();g.arc(star.x*w,star.y*h*.6,1+v*v*6,0,Math.PI*2);g.fill();
+    });
+    /* Layers of oscilloscope lines rolling towards the front. */
+    for(let row=0;row<14;row++){
+      const depth=row/13,base=h*(.45+depth*.55);
+      g.beginPath();
+      for(let x=0;x<=w;x+=8){
+        const t=x/w,band=spectrum[2+Math.floor(Math.abs(t-.5)*2*120)+row*4]/255;
+        const swell=Math.sin(t*9+spin*14+row*.7)*unit*.015*(1+bass*3);
+        const y=base+swell-band*band*unit*.2*(.3+depth)+(wave[(Math.floor(t*600)+row*30)%1024]-128)/128*unit*.08;
+        x?g.lineTo(x,y):g.moveTo(x,y);
+      }
+      g.strokeStyle=color(row*14,.25+depth*.6);g.lineWidth=1+depth*2+beat*2;g.stroke();
+    }
+    /* Spectrum analyser hanging from the top. */
+    const columns=Math.min(128,Math.floor(w/10)),width=w/columns;
+    for(let i=0;i<columns;i++){
+      const v=spectrum[1+Math.floor(Math.abs(i/columns-.5)*2*260)]/255;
+      g.fillStyle=color(200+i/columns*160,.45);g.fillRect(i*width+1,0,width-2,v*v*h*.3);
+    }
+  }
+  const scenes=[kaleidoscope,tunnel,ocean];
+
+  const discElement=$("disc"),discHome=document.createComment("disc");
+  let frame=0,spin=0,hue=160,rings=[],lastHit=0,travel=0,scene=-1;
+  function open(){
+    if(!root.hidden)return;
+    drawer.hidden=true;
+    discElement.before(discHome);slot.append(discElement);
+    root.hidden=false;document.body.classList.add("showing");
+    g.clearRect(0,0,canvas.width,canvas.height);
+    frame=requestAnimationFrame(draw);
+    back.focus();
+  }
+  function close(){
+    cancelAnimationFrame(frame);
+    discHome.replaceWith(discElement);
+    root.hidden=true;document.body.classList.remove("showing");
+  }
+  addEventListener("keydown",e=>{
+    if(root.hidden)return;
+    if(e.key==="Escape")close();
+    else if(["1","2","3"].includes(e.key))select(Number(e.key)-1);
+  });
+
+  const color=(offset,alpha,light=62)=>"hsla("+((hue+offset)%360)+",95%,"+light+"%,"+alpha+")";
+  function draw(){
+    frame=requestAnimationFrame(draw);
+    const w=innerWidth,h=innerHeight;
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+    const {spectrum,wave,bass,level,beat}=music,cx=w/2,cy=h/2,unit=Math.min(w,h);
+    const live=music.on;
+    if(scene!==active){
+      scene=active;sceneName.textContent=(active+1)+" · "+names[active];
+      g.globalCompositeOperation="source-over";g.clearRect(0,0,w,h);
+    }
+    /* Fade the last frame instead of clearing it, which leaves trails. */
+    g.globalCompositeOperation="source-over";
+    g.fillStyle="rgba(5,4,12,"+(live?.22:1)+")";g.fillRect(0,0,w,h);
+    if(!live)return;
+    hue=(hue+.25+level*1.2+(music.hit!==lastHit?28:0))%360;
+    spin+=.002+level*.012;
+    if(music.hit!==lastHit){lastHit=music.hit;rings.push({r:unit*.2,a:.8,o:(music.hit%3)*120})}
+    const glow=g.createRadialGradient(cx,cy,0,cx,cy,Math.max(w,h)*.7);
+    glow.addColorStop(0,color(0,.10+beat*.10,45));glow.addColorStop(.5,color(120,.05+bass*.06,35));glow.addColorStop(1,"transparent");
+    g.fillStyle=glow;g.fillRect(0,0,w,h);
+    g.globalCompositeOperation="lighter";
+
+    scenes[active](w,h,cx,cy,unit);
 
     rings=rings.filter(ring=>ring.a>.02);
     rings.forEach(ring=>{

@@ -28,3 +28,4 @@ body.showing .now,body.showing #fx{display:none}
 .show-time{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .show input[type=range]{accent-color:var(--accent)}
 @media(max-width:600px){.show-volume,.show-time,.now-title{display:none}.now audio{width:190px}}
+.show-scene{position:absolute;left:20px;top:50px;font-size:12px;color:#fffc;text-shadow:0 2px 8px #000}
