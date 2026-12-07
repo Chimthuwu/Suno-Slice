@@ -508,6 +508,7 @@ body{background:transparent}
           <div class="field"><div class="field-head"><label for="s3moment">Signature moment</label><button type="button" class="field-ai" data-ai-field="s3moment" data-ai-kind="signature-moment" aria-label="Write Signature moment with AI" title="Generate this field with AI">✦ AI</button></div><textarea id="s3moment" placeholder="e.g. Final vocal line hangs over the motif"></textarea></div>
         </div>
         <div class="view" id="sound" hidden>
+          <div class="field"><label for="vocal-mode">Instrumental</label><select id="vocal-mode"><option value="vocals">Off · song with vocals</option><option value="instrumental">On · no vocals</option></select><p class="field-help">On leaves your lyrics and vocal identity out of the song. They stay saved here.</p></div>
           <div class="field"><label for="model">Suno model</label><select id="model"><option value="v6">v6 · Precise / balanced</option><option value="v6-wild">v6-wild · Experimental</option><option value="v6-mini">v6-mini · Fast</option><option value="custom">Custom model</option></select><p class="field-help" id="model-note">v6 is the balanced, reliable starting point.</p></div>
           <div class="field slider-field"><label for="weirdness">Weirdness <output id="weirdness-value">50%</output></label><input id="weirdness" type="range" min="0" max="100" value="50"><p class="field-help">Lower stays safer; higher pushes toward unexpected results.</p></div>
           <div class="field slider-field"><label for="style-influence">Style Influence <output id="style-influence-value">38%</output></label><input id="style-influence" type="range" min="0" max="100" value="38"><p class="field-help">Starting point: 25–50% (around 35–40% for many styles). Lower can leave more room for experimental genres; tune by ear.</p></div>
@@ -564,7 +565,7 @@ const sections=[
 ];
 const tabs=[...document.querySelectorAll(".tab")];
 const slices=[...document.querySelectorAll(".slice")];
-const fields=[...document.querySelectorAll('input:not([type="file"]),textarea'),$("model")];
+const fields=[...document.querySelectorAll('input:not([type="file"]),textarea'),$("model"),$("vocal-mode")];
 /* Motion is on at every load. The Motion button switches it off for the current page only. */
 let motionOn=true;
 const calm={get matches(){return !motionOn}};
@@ -595,16 +596,18 @@ function blocks(i){
   ].filter(([,body],n)=>n===0||body);
 }
 const defaultTags={"s1":"[Intro]","s2":"[Verse]","s3":"[Chorus]"};
+const instrumental=()=>val("vocal-mode")==="instrumental";
+const sectionLyrics=key=>instrumental()?"":val(key+"lyrics");
 function lyricsText(){
   return sections.map(s=>{
     const tag=val(s.key+"tag")||defaultTags[s.key]||"[Section]";
-    return [tag,val(s.key+"lyrics")].filter(Boolean).join("\n");
+    return [tag,sectionLyrics(s.key)].filter(Boolean).join("\n");
   }).filter(Boolean).join("\n\n");
 }
 const LIMITS={Lyrics:5000,Styles:1000,Exclude:1000};
 /* Shared sound is always kept. Slice notes are added while they fit: every purpose first, then arrangements, then moments. */
 function fitStyles(){
-  const head=[val("style"),line("Lead vocal: ","voice"),line("Tempo / key: ","bpm"),line("Production anchors: ","anchors")];
+  const head=[instrumental()&&"Instrumental, no vocals",val("style"),!instrumental()&&line("Lead vocal: ","voice"),line("Tempo / key: ","bpm"),line("Production anchors: ","anchors")];
   const tail=line("Continuity: ","continuity");
   const kept=sections.map(()=>[]),omitted=[];
   const compose=()=>{
@@ -626,9 +629,14 @@ function limitError(){
     .map(([name,text])=>name+" is "+text.length+" of "+LIMITS[name]+" characters");
   return over.length?over.join("; ")+". Shorten and try again.":"";
 }
-function excludeText(){return val("avoid")}
+function excludeText(){
+  const own=val("avoid");
+  if(!instrumental())return own;
+  const both=[own,"vocals, singing, spoken word"].filter(Boolean).join(", ");
+  return both.length>LIMITS.Exclude?own:both;
+}
 function outputBlocks(){
-  if(outputMode==="lyrics")return sections.map(s=>[(s.label+" · "+(val(s.key+"tag")||defaultTags[s.key]||"[Section]")),val(s.key+"lyrics")]);
+  if(outputMode==="lyrics")return sections.map(s=>[(s.label+" · "+(val(s.key+"tag")||defaultTags[s.key]||"[Section]")),sectionLyrics(s.key)]);
   if(outputMode==="styles"){
     const {text,omitted}=fitStyles();
     const shown=[["STYLES",text||"Describe the genre, sound and production in Shared sound."]];
@@ -1262,7 +1270,7 @@ function setProject(project){
   if(!project)return;
   if(currentProject)saveCurrentProject();
   currentProject=project;
-  const defaults={"model":"v6","weirdness":"50","style-influence":"75","variety":"0","audio-influence":"49","section-order":"s1,s2,s3","s1tag":"[Intro]","s2tag":"[Verse]","s3tag":"[Chorus]"};
+  const defaults={"model":"v6","vocal-mode":"vocals","weirdness":"50","style-influence":"75","variety":"0","audio-influence":"49","section-order":"s1,s2,s3","s1tag":"[Intro]","s2tag":"[Verse]","s3tag":"[Chorus]"};
   fields.forEach(field=>{field.value=Object.prototype.hasOwnProperty.call(project.data,field.id)?project.data[field.id]:(defaults[field.id]??"")});
   applySectionOrder(project.data["section-order"]);
   dirty=false;
