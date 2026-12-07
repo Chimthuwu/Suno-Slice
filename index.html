@@ -189,7 +189,6 @@ body[data-slice="2"] .thumb{transform:translateX(200%)}
 .prompt-foot{padding:12px;border-top:1px solid var(--border);display:grid;gap:8px}
 .prompt-foot .btn.primary{min-height:52px;font-size:var(--text-base)}
 .suno-main-feedback audio{width:100%;height:36px}
-.suno-main-feedback audio[hidden]{display:none}
 .suno-main-feedback{display:grid;gap:8px;padding:0 12px 12px;max-height:340px;overflow:auto}
 .suno-main-status{font-size:11px;line-height:1.4;color:var(--fg-subtle)}
 .prompt-foot p{font-size:var(--text-xs);color:var(--fg-subtle);text-align:center}
@@ -558,8 +557,6 @@ body{background:transparent}
       <div class="suno-main-feedback">
         <p class="suno-main-status" id="suno-main-status" role="status" aria-live="polite">Connect your Suno account once, then generate directly from here.</p>
         <div class="suno-add"><input id="suno-add-link" type="text" aria-label="Suno song link" placeholder="Paste a suno.com song link to add it here"><button type="button" class="btn" id="suno-add">Add</button></div>
-        <button type="button" class="btn" id="local-play">▶ Play an MP3 with visuals</button><input id="local-file" type="file" accept="audio/*" hidden>
-        <p class="suno-meta" id="local-name"></p><audio id="local-audio" controls hidden></audio>
         <div class="suno-cloud-clips" id="suno-cloud-clips"></div>
       </div>
     </aside>
@@ -1936,40 +1933,49 @@ function sunoCloudClipControls(card,id,clip){
   if(/^https:\/\//i.test(clip.cover_image_url||"")){const cover=document.createElement("img");cover.src=clip.cover_image_url;cover.alt="";card.prepend(cover)}
   const row=document.createElement("div");row.className="ai-actions";
   const button=text=>{const b=document.createElement("button");b.type="button";b.className="btn";b.textContent=text;row.append(b);return b};
-  const download=button("Download MP3");
+  const play=button("▶ Play"),download=button("Download MP3");
   const link=document.createElement("a");link.href="https://suno.com/song/"+id;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open on Suno";row.append(link);
   card.append(row);
-  download.addEventListener("click",async()=>{
-    download.disabled=true;status.textContent="Preparing download…";
-    try{
-      let confirmed=false;
-      for(let attempt=0;attempt<4;attempt++){
-        const result=await sunoCloudTool("audio-download",{id,format:"mp3",...(confirmed?{confirm:true}:{})});
-        if(/^https:\/\//i.test(result?.url||"")){
-          const save=document.createElement("a");save.href=result.url;save.rel="noopener";save.download="";document.body.append(save);save.click();save.remove();
-          status.textContent="Download started. To play it here with visuals, press Play an MP3 below.";return;
-        }
-        if(result?.status==="requires_credit"){
-          if(!window.confirm("Downloading this song uses one of your Suno download credits. Continue?")){status.textContent="Download cancelled.";return}
-          confirmed=true;
-        }else if(result?.status!=="processing")throw new Error("Suno did not return a download link: "+JSON.stringify(result).slice(0,300));
-      }
-      status.textContent="Suno is still preparing the file. Try Download again shortly.";
-    }catch(error){status.textContent=error.message}
-    finally{download.disabled=false}
-  });
+  let loaded=null;
+  /* One fetch per song, shared by Play and Download. */
+  const load=()=>loaded||(loaded=sunoCloudSongFile(id,status).catch(error=>{loaded=null;throw error}));
+  const run=async(control,action)=>{
+    control.disabled=true;
+    try{await action(await load())}
+    catch(error){status.textContent=error.message}
+    control.disabled=false;
+  };
+  play.addEventListener("click",()=>run(play,async file=>{
+    let audio=card.querySelector("audio");
+    if(!audio){audio=document.createElement("audio");audio.controls=true;audio.src=URL.createObjectURL(file);music.attach(audio);card.append(audio)}
+    play.hidden=true;status.textContent="";
+    await audio.play().catch(()=>{status.textContent="Loaded. Press play on the player."});
+  }));
+  download.addEventListener("click",()=>run(download,file=>{
+    const save=document.createElement("a");save.href=URL.createObjectURL(file);
+    save.download=(clip.title||"suno-song").replace(/[\\/:*?"<>|]+/g,"-")+".mp3";
+    document.body.append(save);save.click();save.remove();
+    status.textContent="Download started.";
+  }));
 }
-music.attach($("local-audio"));
-$("local-play").addEventListener("click",()=>$("local-file").click());
-$("local-file").addEventListener("change",event=>{
-  const file=event.target.files[0],audio=$("local-audio");
-  if(!file)return;
-  URL.revokeObjectURL(audio.src);
-  audio.src=URL.createObjectURL(file);audio.hidden=false;
-  $("local-name").textContent=file.name;
-  event.target.value="";
-  audio.play().catch(()=>{});
-});
+async function sunoCloudSongFile(id,status){
+  status.textContent="Loading song…";
+  let confirmed=false;
+  for(let attempt=0;attempt<4;attempt++){
+    const result=await sunoCloudTool("audio-download",{id,format:"mp3",...(confirmed?{confirm:true}:{})});
+    if(/^https:\/\//i.test(result?.url||"")){
+      let response=await fetch(result.url).catch(()=>null);
+      if(!response?.ok)response=await fetch("/api/suno/file",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:result.url})});
+      if(!response.ok)throw new Error((await response.json().catch(()=>({}))).error||"Could not load the song file.");
+      return response.blob();
+    }
+    if(result?.status==="requires_credit"){
+      if(!window.confirm("Loading this song uses one of your Suno download credits. Continue?"))throw new Error("Cancelled. No download credit was used.");
+      confirmed=true;
+    }else if(result?.status!=="processing")throw new Error("Suno did not return the song: "+JSON.stringify(result).slice(0,300));
+  }
+  throw new Error("Suno is still preparing the song. Try again shortly.");
+}
 $("suno-add").addEventListener("click",()=>{
   const id=$("suno-add-link").value.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)?.[0];
   if(!id){setSunoCloudStatus("Paste a song link like https://suno.com/song/…");return}
