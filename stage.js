@@ -249,11 +249,13 @@ const stage=(()=>{
   const scenes=[kaleidoscope,tunnel,ocean];
 
   const discElement=$("disc"),discHome=document.createComment("disc");
+  let discTip="";
   let frame=0,spin=0,hue=160,rings=[],lastHit=0,travel=0,scene=-1;
   function open(){
     if(!root.hidden)return;
     drawer.hidden=true;
     discElement.before(discHome);slot.append(discElement);
+    discTip=discElement.title;discElement.removeAttribute("title");
     root.hidden=false;document.body.classList.add("showing");
     g.clearRect(0,0,canvas.width,canvas.height);
     frame=requestAnimationFrame(draw);
@@ -262,6 +264,7 @@ const stage=(()=>{
   function close(){
     cancelAnimationFrame(frame);
     discHome.replaceWith(discElement);
+    discElement.title=discTip;
     root.hidden=true;document.body.classList.remove("showing");
   }
   addEventListener("keydown",e=>{
