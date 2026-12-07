@@ -1846,7 +1846,15 @@ $("suno-cloud-generate").addEventListener("click",async()=>{
     if(sunoCloudAdvancedControls)args.controls=controls;
     if(lyrics.trim()){args.lyrics=lyrics;if(style.trim())args.style=style;if(exclude.trim())args.negative_style=exclude}
     else args.description=[style,exclude?"Avoid these sounds: "+exclude:""].filter(Boolean).join(". ");
-    const created=await sunoCloudTool("audio-create",args);
+    let created,dropped="";
+    try{created=await sunoCloudTool("audio-create",args)}
+    catch(error){
+      if(!/feature_not_on_plan/.test(error.message)||!(args.controls||args.negative_style))throw error;
+      dropped=" Your Suno plan rejected the extras, so this was sent without "+[args.controls&&"sliders",args.negative_style&&"Exclude styles"].filter(Boolean).join(" and ")+".";
+      delete args.controls;delete args.negative_style;
+      args.idempotency_key=crypto.randomUUID?.()||randomSunoString(16);
+      created=await sunoCloudTool("audio-create",args);
+    }
     const payload=created?.data||created?.result||created;
     const ids=Array.isArray(payload?.clip_ids)?payload.clip_ids:(payload?.id?[payload.id]:(payload?.clip_id?[payload.clip_id]:[]));
     sunoCloudResult.textContent=JSON.stringify(created,null,2);
@@ -1854,7 +1862,7 @@ $("suno-cloud-generate").addEventListener("click",async()=>{
       setSunoCloudStatus("Suno responded, but no clip IDs were returned. Check your Suno library before trying again; do not resubmit blindly.");
       return;
     }
-    setSunoCloudStatus("Suno accepted your generation · "+ids.length+" clip(s). Waiting for playable audio…");
+    setSunoCloudStatus("Suno accepted your generation · "+ids.length+" clip(s). Waiting for playable audio…"+dropped);
     ids.forEach(id=>sunoCloudAddClip(id));
     pollSunoCloudClips(ids).catch(error=>setSunoCloudStatus("Generation was submitted, but clip status checking failed: "+error.message));
   }catch(error){
